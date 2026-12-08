@@ -1,0 +1,1736 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MathBoost Ultimate — Hệ Sinh Thái Ôn Thi Toán Toàn Diện</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- KaTeX for crisp math rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            overflow-x: hidden;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.35);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(148, 163, 184, 0.55);
+        }
+
+        /* 3D Flashcard Flip */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+
+        /* KaTeX overflow safeguard on mobile */
+        .katex-display {
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding: 0.35rem 0;
+            margin: 0.4rem 0 !important;
+        }
+        .katex {
+            font-size: 1.03em;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-40 backdrop-blur-xl bg-white/85 dark:bg-slate-900/85 border-b border-slate-200/80 dark:border-slate-800/80">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand -->
+            <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-lg shadow-indigo-500/25">
+                    <i data-lucide="sigma" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-extrabold text-base sm:text-lg tracking-tight bg-gradient-to-r from-indigo-600 to-violet-600 dark:from-indigo-400 dark:to-violet-400 bg-clip-text text-transparent">
+                            MathBoost Ultimate
+                        </h1>
+                        <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/25">
+                            THPT Pro
+                        </span>
+                    </div>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">Đại toàn thư Toán học • Bản đồ kiến thức • Gia sư AI</p>
+                </div>
+            </div>
+
+            <!-- Main Navigation Tabs -->
+            <nav class="flex items-center gap-1 overflow-x-auto max-w-full py-1 order-3 lg:order-2 w-full lg:w-auto justify-start lg:justify-center">
+                <button onclick="switchTab('knowledge')" data-tab="knowledge" class="nav-btn flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all">
+                    <i data-lucide="book-open-check" class="w-4 h-4"></i>
+                    <span>Kho Tri Thức</span>
+                </button>
+                <button onclick="switchTab('map')" data-tab="map" class="nav-btn flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all">
+                    <i data-lucide="git-fork" class="w-4 h-4"></i>
+                    <span>Bản Đồ Kiến Thức</span>
+                </button>
+                <button onclick="switchTab('flashcards')" data-tab="flashcards" class="nav-btn flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all">
+                    <i data-lucide="layers" class="w-4 h-4"></i>
+                    <span>Flashcard 3D</span>
+                </button>
+                <button onclick="switchTab('quiz')" data-tab="quiz" class="nav-btn flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all">
+                    <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                    <span>Phòng Luyện Đề</span>
+                </button>
+                <button onclick="switchTab('ai')" data-tab="ai" class="nav-btn flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all">
+                    <i data-lucide="bot" class="w-4 h-4"></i>
+                    <span>Gia Sư AI</span>
+                </button>
+                <button onclick="switchTab('stats')" data-tab="stats" class="nav-btn flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all">
+                    <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+                    <span>Tiến Độ</span>
+                </button>
+            </nav>
+
+            <!-- Right Utilities -->
+            <div class="flex items-center gap-2 order-2 lg:order-3">
+                <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400 text-xs font-bold" title="Chuỗi ngày ôn tập liên tiếp">
+                    <i data-lucide="flame" class="w-4 h-4 fill-current"></i>
+                    <span id="streak-count">3 ngày</span>
+                </div>
+                <button onclick="toggleTheme()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors flex items-center gap-1.5 text-xs font-semibold">
+                    <i data-lucide="sun-moon" class="w-4 h-4"></i>
+                    <span id="theme-label" class="hidden sm:inline">Sáng</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-6">
+
+        <!-- ============================================================== -->
+        <!-- TAB 1: KHO TRI THỨC TOÀN DIỆN (4 MẢNG CHUYÊN SÂU)              -->
+        <!-- ============================================================== -->
+        <section id="tab-knowledge" class="tab-section space-y-6">
+            <!-- Hero Search Banner -->
+            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-violet-600 to-purple-700 p-6 sm:p-8 text-white shadow-xl">
+                <div class="relative z-10 max-w-3xl space-y-4">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md text-xs font-semibold">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-300"></i>
+                        <span>32 Chuyên mục chi tiết • Hình học • Công thức nhanh • Đếm tổ hợp • Thống kê</span>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">
+                        Đại Toàn Thư Công Thức, Tính Chất Hình Học & Phương Pháp Giải Nhanh
+                    </h2>
+                    <p class="text-indigo-100 text-xs sm:text-sm leading-relaxed">
+                        Tra cứu tức thì định nghĩa, công thức kèm điều kiện xác định, tính chất mọi loại hình học phẳng & không gian, các kỹ thuật đếm nâng cao và bấm hỏi AI ví dụ minh họa trực tiếp.
+                    </p>
+
+                    <!-- Search Bar -->
+                    <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+                        <div class="relative flex-1">
+                            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input id="knowledge-search" type="text" oninput="renderKnowledgeCards()" placeholder="Tìm từ khóa: chia kẹo euler, kaplansky, tứ diện vuông, đường chéo, bayes, tứ phân vị..." class="w-full pl-10 pr-4 py-3 rounded-2xl bg-white text-slate-900 placeholder-slate-400 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-400 shadow-lg">
+                        </div>
+                        <button id="bookmark-filter-btn" onclick="toggleBookmarkFilter()" class="px-4 py-3 rounded-2xl bg-white/15 hover:bg-white/25 backdrop-blur-md text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all border border-white/20">
+                            <i data-lucide="star" class="w-4 h-4"></i>
+                            <span>Đã lưu (<span id="bookmark-count">0</span>)</span>
+                        </button>
+                    </div>
+
+                    <!-- Quick Keyword Chips -->
+                    <div class="flex flex-wrap items-center gap-1.5 pt-1 text-xs">
+                        <span class="text-indigo-200 font-semibold mr-1">Tra cứu nhanh:</span>
+                        <button onclick="quickSearchKnowledge('chia kẹo euler')" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 transition-colors">#chia kẹo euler</button>
+                        <button onclick="quickSearchKnowledge('kaplansky')" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 transition-colors">#kaplansky</button>
+                        <button onclick="quickSearchKnowledge('hoán vị sai chỗ')" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 transition-colors">#hoán vị sai chỗ</button>
+                        <button onclick="quickSearchKnowledge('tứ giác nội tiếp')" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 transition-colors">#tứ giác nội tiếp</button>
+                        <button onclick="quickSearchKnowledge('tứ phân vị')" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 transition-colors">#thống kê ghép nhóm</button>
+                        <button onclick="quickSearchKnowledge('bayes')" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 transition-colors">#xác suất bayes</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Category Filter Pills -->
+            <div id="topic-pills-container" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
+
+            <!-- Knowledge Cards Grid -->
+            <div id="knowledge-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- TAB 2: BẢN ĐỒ PHỤ THUỘC KIẾN THỨC (DEPENDENCY MAP)             -->
+        <!-- ============================================================== -->
+        <section id="tab-map" class="tab-section hidden space-y-6">
+            <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-xl font-extrabold">Bản Đồ Phụ Thuộc Kiến Thức Toán THPT</h2>
+                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Bấm vào từng nút kiến thức để xem phần gốc rễ cần học trước và chuyên đề nâng cao mở khóa tiếp theo.</p>
+                    </div>
+                    <div class="flex items-center gap-3 text-xs font-semibold">
+                        <span class="flex items-center gap-1.5 text-amber-600 dark:text-amber-400">
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Nền tảng cần có
+                        </span>
+                        <span class="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Mở khóa tiếp theo
+                        </span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 pt-2">
+                    <!-- Interactive Node Graph -->
+                    <div id="dependency-nodes-container" class="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+                    <!-- Selected Node Inspector -->
+                    <div id="map-inspector" class="bg-slate-50 dark:bg-slate-800/70 rounded-2xl p-5 border border-slate-200 dark:border-slate-700 flex flex-col justify-between space-y-4">
+                        <div class="text-center py-8 text-slate-400 text-sm">
+                            <i data-lucide="mouse-pointer-click" class="w-8 h-8 mx-auto mb-2 opacity-60"></i>
+                            <p>Chọn một chủ đề bên trái để xem chuỗi phụ thuộc kiến thức</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- TAB 3: FLASHCARD 3D GHI NHỚ CÔNG THỨC & TÍNH CHẤT              -->
+        <!-- ============================================================== -->
+        <section id="tab-flashcards" class="tab-section hidden space-y-6">
+            <div class="max-w-3xl mx-auto space-y-5">
+                <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-lg font-extrabold">Flashcard 3D Công Thức & Bẫy Đề Thi</h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Bấm vào thẻ (hoặc phím Space) để lật xem công thức, điều kiện và bẫy cần tránh.</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <select id="fc-filter" onchange="initFlashcardDeck()" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold border border-slate-200 dark:border-slate-700">
+                            <option value="all">Tất cả thẻ</option>
+                            <option value="unmastered">Thẻ chưa thuộc</option>
+                            <option value="hinhhoc">Hình học</option>
+                            <option value="phuongphap">Tổ hợp & Đếm</option>
+                            <option value="giaitich">Giải tích & Xác suất</option>
+                        </select>
+                        <button onclick="shuffleFlashcards()" class="p-2 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100 transition-colors" title="Xáo trộn thẻ">
+                            <i data-lucide="shuffle" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="flex items-center justify-between text-xs font-bold text-slate-500 dark:text-slate-400 px-1">
+                    <span id="fc-counter">Thẻ 1 / 12</span>
+                    <span id="fc-mastered-stat" class="text-emerald-600 dark:text-emerald-400">Đã thuộc: 0 thẻ</span>
+                </div>
+
+                <!-- 3D Card Container -->
+                <div class="perspective-1000 w-full h-80 sm:h-96 cursor-pointer" onclick="flipFlashcard()">
+                    <div id="fc-inner" class="relative w-full h-full transform-style-3d">
+                        <!-- Front -->
+                        <div class="absolute inset-0 backface-hidden rounded-3xl bg-white dark:bg-slate-900 border-2 border-indigo-500/30 shadow-xl p-6 sm:p-8 flex flex-col justify-between">
+                            <div class="flex items-center justify-between">
+                                <span id="fc-front-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">Chuyên đề</span>
+                                <span class="text-xs text-slate-400 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i> Chạm để lật</span>
+                            </div>
+                            <div id="fc-front-text" class="text-center text-lg sm:text-xl font-bold leading-relaxed my-auto"></div>
+                            <div class="text-center text-xs text-slate-400">Tự nhẩm lại công thức và điều kiện trước khi lật nhé!</div>
+                        </div>
+
+                        <!-- Back -->
+                        <div class="absolute inset-0 backface-hidden rotate-y-180 rounded-3xl bg-gradient-to-br from-slate-900 to-indigo-950 text-white border-2 border-indigo-400/40 shadow-xl p-6 sm:p-8 flex flex-col justify-between overflow-y-auto">
+                            <div class="flex items-center justify-between">
+                                <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300">Đáp án & Lưu ý</span>
+                                <span class="text-xs text-indigo-300">Chạm để quay lại</span>
+                            </div>
+                            <div id="fc-back-text" class="text-center text-sm sm:text-base leading-relaxed my-auto space-y-3"></div>
+                            <div id="fc-trap-text" class="p-3 rounded-xl bg-rose-500/20 border border-rose-400/30 text-rose-200 text-xs"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Controls -->
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <button onclick="prevFlashcard()" class="px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-bold hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1.5">
+                        <i data-lucide="chevron-left" class="w-4 h-4"></i> Trước
+                    </button>
+
+                    <div class="flex items-center gap-2">
+                        <button onclick="markFlashcard(false)" class="px-4 py-2.5 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30 text-xs font-bold hover:bg-rose-500/25 flex items-center gap-1.5">
+                            <i data-lucide="x-circle" class="w-4 h-4"></i> Chưa nhớ (Ôn lại)
+                        </button>
+                        <button onclick="markFlashcard(true)" class="px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 shadow-md flex items-center gap-1.5">
+                            <i data-lucide="check-circle" class="w-4 h-4"></i> Đã thuộc lòng
+                        </button>
+                    </div>
+
+                    <button onclick="nextFlashcard()" class="px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-bold hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1.5">
+                        Sau <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- TAB 4: PHÒNG LUYỆN ĐỀ & TRẮC NGHIỆM CÓ GỢI Ý TỪNG BƯỚC         -->
+        <!-- ============================================================== -->
+        <section id="tab-quiz" class="tab-section hidden space-y-6">
+            <div id="quiz-container" class="max-w-3xl mx-auto"></div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- TAB 5: GIA SƯ TOÁN AI (GEMINI INTEGRATED)                      -->
+        <!-- ============================================================== -->
+        <section id="tab-ai" class="tab-section hidden space-y-6">
+            <div class="max-w-4xl mx-auto bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col h-[72vh]">
+                <!-- AI Header -->
+                <div class="p-4 sm:p-5 bg-gradient-to-r from-indigo-600 to-violet-600 text-white flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-2xl bg-white/20 flex items-center justify-center">
+                            <i data-lucide="bot" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <h2 class="font-extrabold text-sm sm:text-base">Gia Sư Toán AI Thực Chiến</h2>
+                            <p class="text-xs text-indigo-100">Hỏi bài tập, xin ví dụ minh họa, giải từng bước & chỉ bẫy Casio</p>
+                        </div>
+                    </div>
+                    <button onclick="clearAIChat()" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-semibold">
+                        Làm mới chat
+                    </button>
+                </div>
+
+                <!-- Messages Feed -->
+                <div id="ai-messages" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
+                    <div class="flex items-start gap-3">
+                        <div class="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+                            <i data-lucide="sparkles" class="w-4 h-4"></i>
+                        </div>
+                        <div class="bg-slate-100 dark:bg-slate-800 rounded-2xl rounded-tl-none p-4 text-xs sm:text-sm leading-relaxed max-w-2xl space-y-2">
+                            <p class="font-bold text-indigo-600 dark:text-indigo-400">Chào bạn! Mình là Gia Sư Toán AI của MathBoost.</p>
+                            <p>Bạn có thể dán đề bài đang bí vào đây, hoặc bấm nút <strong>"Hỏi AI ví dụ & giải chi tiết"</strong> ở bất kỳ thẻ kiến thức nào. Mình sẽ hướng dẫn từ định hướng tư duy, giải chi tiết từng bước đến mẹo tránh bẫy đề thi!</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Input Box -->
+                <div class="p-3 sm:p-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/90">
+                    <div class="flex gap-2">
+                        <textarea id="ai-input" rows="2" onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault(); sendAIMessage();}" placeholder="Nhập câu hỏi Toán hoặc dán đề bài vào đây (Enter để gửi)..." class="flex-1 px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"></textarea>
+                        <button id="ai-send-btn" onclick="sendAIMessage()" class="px-5 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-md transition-all shrink-0">
+                            <span>Gửi</span>
+                            <i data-lucide="send" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- TAB 6: THỐNG KÊ TIẾN ĐỘ ÔN TẬP                                 -->
+        <!-- ============================================================== -->
+        <section id="tab-stats" class="tab-section hidden space-y-6">
+            <div id="stats-container" class="max-w-4xl mx-auto space-y-6"></div>
+        </section>
+
+    </main>
+
+    <!-- ================================================================== -->
+    <!-- JAVASCRIPT APPLICATION LOGIC                                       -->
+    <!-- ================================================================== -->
+    <script>
+        // ------------------------------------------------------------------
+        // 1. KHO DỮ LIỆU TRI THỨC 32 CHUYÊN MỤC (4 MẢNG CHUYÊN SÂU)
+        // ------------------------------------------------------------------
+        const KNOWLEDGE_DATA = [
+            // === MẢNG 1: HÌNH HỌC KHÔNG GIAN & PHẲNG TOÀN DIỆN (12 MỤC) ===
+            {
+                id: 'geo_1',
+                category: 'hinhhoc',
+                badge: 'Mảng 1 • Hình học không gian',
+                title: 'Hình Chóp Đều (Tam Giác Đều & Tứ Giác Đều)',
+                keywords: 'chóp đều tam giác tứ giác chân đường cao tâm đáy mặt cầu ngoại tiếp',
+                definition: 'Hình chóp có đáy là đa giác đều (tam giác đều hoặc hình vuông) và các cạnh bên bằng nhau. Chân đường cao $SH$ trùng với tâm đường tròn ngoại tiếp (cũng là trọng tâm/tâm đối xứng) của đáy.',
+                formula: 'Chóp tam giác đều cạnh đáy $a$, cạnh bên $b$: $h = \\sqrt{b^2 - \\frac{a^2}{3}}$, $V = \\frac{1}{3} S_{\\text{đáy}} h$.<br>Chóp tứ giác đều cạnh đáy $a$, cạnh bên $b$: $h = \\sqrt{b^2 - \\frac{a^2}{2}}$.<br>Bán kính mặt cầu ngoại tiếp chóp đều: $R_{\\text{mc}} = \\frac{b^2}{2h}$ (với điều kiện $h > 0$).',
+                properties: '• Tất cả các cạnh bên tạo với mặt đáy các góc bằng nhau ($\\widehat{SAH} = \\widehat{SBH} = ...$).<br>• Tất cả các mặt bên là các tam giác cân bằng nhau và tạo với đáy các góc bằng nhau.<br>• Trục đường tròn ngoại tiếp đáy chính là đường cao $SH$.',
+                trap: 'Nhầm lẫn giữa "Hình chóp tam giác đều" (đáy là tam giác đều, cạnh bên bằng nhau) với "Tứ diện đều" (tất cả 6 cạnh đều bằng nhau).'
+            },
+            {
+                id: 'geo_2',
+                category: 'hinhhoc',
+                badge: 'Mảng 1 • Hình học không gian',
+                title: 'Hình Chóp Có Cạnh Bên Vuông Góc Với Đáy ($SA \\perp (ABC)$)',
+                keywords: 'cạnh bên vuông góc đáy mặt cầu ngoại tiếp khoảng cách góc',
+                definition: 'Hình chóp có một cạnh bên $SA$ vuông góc với mặt phẳng đáy. Khi đó $SA$ chính là chiều cao $h$ của khối chóp.',
+                formula: 'Thể tích: $V = \\frac{1}{3} \\cdot SA \\cdot S_{\\text{đáy}}$.<br>Bán kính mặt cầu ngoại tiếp: $R_{\\text{mc}} = \\sqrt{R_{\\text{đáy}}^2 + \\left(\\frac{SA}{2}\\right)^2}$ (điều kiện: đáy nội tiếp được đường tròn bán kính $R_{\\text{đáy}}$).',
+                properties: '• Góc giữa cạnh bên $SB$ và đáy là $\\widehat{SBA}$.<br>• Nếu đáy vuông tại $B$ ($AB \\perp BC$) thì $BC \\perp (SAB) \\Rightarrow$ các mặt bên $(SAB), (SAC), (SBC)$ đều là tam giác vuông.',
+                trap: 'Áp dụng công thức $R_{\\text{mc}} = \\sqrt{R_{\\text{đáy}}^2 + \\frac{SA^2}{4}}$ cho đáy là hình bình hành hoặc hình thoi (không nội tiếp được đường tròn) là sai hoàn toàn!'
+            },
+            {
+                id: 'geo_3',
+                category: 'hinhhoc',
+                badge: 'Mảng 1 • Hình học không gian',
+                title: 'Hình Chóp Có Mặt Bên Vuông Góc Với Đáy',
+                keywords: 'mặt bên vuông góc đáy giao tuyến mặt cầu ngoại tiếp',
+                definition: 'Hình chóp có mặt bên $(SAB) \\perp (ABC)$ theo giao tuyến $AB$. Đường cao $SH$ của tam giác $SAB$ hạ xuống giao tuyến $AB$ chính là đường cao của khối chóp.',
+                formula: '$SH \\perp AB \\Rightarrow SH \\perp (ABC)$.<br>Bán kính mặt cầu ngoại tiếp: $R_{\\text{mc}} = \\sqrt{R_{\\text{bên}}^2 + R_{\\text{đáy}}^2 - \\frac{AB^2}{4}}$ (với $AB$ là độ dài giao tuyến chung).',
+                properties: '• Nếu $(SAB)$ cân hoặc đều tại $S$ thì $H$ là trung điểm của $AB$.<br>• Giao tuyến của hai mặt phẳng cùng vuông góc với mặt phẳng thứ ba thì vuông góc với mặt phẳng thứ ba đó.',
+                trap: 'Tự ý lấy trung điểm $H$ của $AB$ làm chân đường cao khi tam giác $SAB$ không cân tại $S$.'
+            },
+            {
+                id: 'geo_4',
+                category: 'hinhhoc',
+                badge: 'Mảng 1 • Hình học không gian',
+                title: 'Tứ Diện Vuông & Tứ Diện Gần Đều',
+                keywords: 'tứ diện vuông tứ diện gần đều các cặp cạnh đối bằng nhau',
+                definition: '• <b>Tứ diện vuông $OABC$:</b> Có 3 cạnh $OA, OB, OC$ đôi một vuông góc tại $O$.<br>• <b>Tứ diện gần đều $ABCD$:</b> Có các cặp cạnh đối bằng nhau ($AB=CD=a, AC=BD=b, AD=BC=c$).',
+                formula: '• <b>Tứ diện vuông:</b> $V = \\frac{1}{6} OA \\cdot OB \\cdot OC$; $\\frac{1}{d^2(O,(ABC))} = \\frac{1}{OA^2} + \\frac{1}{OB^2} + \\frac{1}{OC^2}$; $R_{\\text{mc}} = \\frac{1}{2}\\sqrt{OA^2+OB^2+OC^2}$.<br>• <b>Tứ diện gần đều:</b> $V = \\frac{\\sqrt{2}}{12}\\sqrt{(a^2+b^2-c^2)(b^2+c^2-a^2)(c^2+a^2-b^2)}$; $R_{\\text{mc}} = \\frac{\\sqrt{2(a^2+b^2+c^2)}}{4}$.',
+                properties: '• Trong tứ diện vuông, hình chiếu của $O$ lên $(ABC)$ trùng với <b>trực tâm</b> của $\\triangle ABC$.<br>• Tứ diện gần đều nội tiếp được trong một hình hộp chữ nhật có 3 kích thước $x, y, z$ thỏa mãn $x^2+y^2=a^2, y^2+z^2=b^2, z^2+x^2=c^2$.',
+                trap: 'Quên hệ số $\\frac{1}{6}$ trong thể tích tứ diện vuông (nhầm thành $\\frac{1}{3}$).'
+            },
+            {
+                id: 'geo_5',
+                category: 'hinhhoc',
+                badge: 'Mảng 1 • Hình học không gian',
+                title: 'Lăng Trụ Đứng, Lăng Trụ Đều & Hình Hộp Chữ Nhật / Lập Phương',
+                keywords: 'lăng trụ đứng lăng trụ đều hình hộp chữ nhật lập phương đường chéo',
+                definition: '• <b>Lăng trụ đứng:</b> Các cạnh bên vuông góc với đáy ($h = \\text{cạnh bên}$).<br>• <b>Lăng trụ đều:</b> Là lăng trụ đứng và có đáy là đa giác đều.<br>• <b>Hình hộp chữ nhật:</b> Lăng trụ đứng có đáy là hình chữ nhật.',
+                formula: '• Thể tích lăng trụ: $V = B \\cdot h$ (không có $\\frac{1}{3}$).<br>• Hình hộp chữ nhật kích thước $a, b, c$: Đường chéo $d = \\sqrt{a^2+b^2+c^2}$, $R_{\\text{mc}} = \\frac{d}{2}$.<br>• Hình lập phương cạnh $a$: $V = a^3$, đường chéo $d = a\\sqrt{3}$, $R_{\\text{mc}} = \\frac{a\\sqrt{3}}{2}$.',
+                properties: '• Tất cả các mặt bên của lăng trụ đứng đều là hình chữ nhật.<br>• Hình hộp có 4 đường chéo cắt nhau tại trung điểm của mỗi đường (tâm đối xứng).',
+                trap: 'Nhân thêm $\\frac{1}{3}$ vào công thức tính thể tích khối lăng trụ hoặc nhầm đường chéo hình lập phương là $a\\sqrt{2}$ (đó là đường chéo mặt vuông).'
+            },
+            {
+                id: 'geo_6',
+                category: 'hinhhoc',
+                badge: 'Mảng 1 • Hình học không gian',
+                title: 'Lăng Trụ Xiên, Hình Hộp Xiên & Hình Hộp Thoi',
+                keywords: 'lăng trụ xiên hình hộp xiên hình hộp thoi hình chiếu đỉnh',
+                definition: 'Lăng trụ có cạnh bên không vuông góc với đáy. Hình hộp thoi là hình hộp có tất cả 6 mặt đều là hình thoi bằng nhau (tất cả 12 cạnh bằng $a$).',
+                formula: '$V_{\\text{lăng trụ xiên}} = S_{\\text{đáy}} \\cdot d(A\', (ABC))$.<br>Nếu hình chiếu của $A\'$ lên $(ABC)$ trùng với tâm đáy (hình hộp thoi có 3 góc ở một đỉnh bằng $60^\\circ$): $V = \\frac{a^3\\sqrt{2}}{2}$.',
+                properties: '• Các mặt bên của lăng trụ xiên là các hình bình hành.<br>• Nếu hình chiếu của $A\'$ lên $(ABC)$ là $H$ thì góc giữa cạnh bên $AA\'$ và đáy là $\\widehat{A\'AH}$, chiều cao $h = AA\' \\cdot \\sin\\widehat{A\'AH}$.',
+                trap: 'Lấy độ dài cạnh bên làm chiều cao của lăng trụ xiên.'
+            },
+            {
+                id: 'geo_7',
+                category: 'hinhhoc',
+                badge: 'Mảng 1 • Hình học không gian',
+                title: 'Khối Nón, Khối Trụ, Mặt Cầu, Chỏm Cầu & Nón Cụt / Chóp Cụt',
+                keywords: 'nón trụ mặt cầu chỏm cầu nón cụt chóp cụt thiết diện qua trục',
+                definition: 'Các khối tròn xoay cơ bản sinh ra khi quay tam giác vuông (nón), hình chữ nhật (trụ), nửa đường tròn (cầu), hình thang vuông (nón cụt) quanh trục.',
+                formula: '• <b>Nón:</b> $l^2 = h^2 + r^2$, $S_{xq} = \\pi r l$, $V = \\frac{1}{3}\\pi r^2 h$.<br>• <b>Trụ:</b> $l = h$, $S_{xq} = 2\\pi r h$, $V = \\pi r^2 h$.<br>• <b>Cầu:</b> $S = 4\\pi R^2$, $V = \\frac{4}{3}\\pi R^3$.<br>• <b>Nón cụt:</b> $S_{xq} = \\pi (r_1+r_2)l$, $V = \\frac{1}{3}\\pi h (r_1^2 + r_1r_2 + r_2^2)$.<br>• <b>Chóp cụt đều:</b> $V = \\frac{1}{3}h(B + B\' + \\sqrt{BB\'})$.',
+                properties: '• Thiết diện qua trục của nón là tam giác cân có cạnh bên bằng $l$, đáy bằng $2r$.<br>• Thiết diện qua trục của trụ là hình chữ nhật kích thước $2r \\times h$.<br>• Thiết diện song song với trục của trụ cách trục khoảng $d < r$ là hình chữ nhật có chiều rộng $2\\sqrt{r^2-d^2}$.',
+                trap: 'Nhầm bán kính $r$ với đường kính $2r$ khi đọc dữ kiện thiết diện qua trục.'
+            },
+            {
+                id: 'geo_8',
+                category: 'hinhhoc',
+                badge: 'Mảng 1 • Hình học phẳng',
+                title: 'Toàn Bộ Tính Chất Các Loại Tam Giác & 4 Tâm Đặc Biệt',
+                keywords: 'tam giác vuông đều cân thường sin cosin trung tuyến phân giác trọng tâm trực tâm nội tiếp ngoại tiếp',
+                definition: 'Tổng hợp đầy đủ hệ thức lượng và tính chất của tam giác vuông, tam giác đều, tam giác cân và tam giác thường.',
+                formula: '• <b>Tam giác đều cạnh $a$:</b> $h = \\frac{a\\sqrt{3}}{2}$, $S = \\frac{a^2\\sqrt{3}}{4}$, $R = \\frac{a\\sqrt{3}}{3}$, $r = \\frac{a\\sqrt{3}}{6}$.<br>• <b>Định lý Cosin:</b> $a^2 = b^2 + c^2 - 2bc\\cos A$.<br>• <b>Định lý Sin:</b> $\\frac{a}{\\sin A} = \\frac{b}{\\sin B} = \\frac{c}{\\sin C} = 2R$.<br>• <b>Đường trung tuyến:</b> $m_a^2 = \\frac{2(b^2+c^2)-a^2}{4}$.<br>• <b>Diện tích:</b> $S = \\frac{1}{2}ab\\sin C = pr = \\frac{abc}{4R} = \\sqrt{p(p-a)(p-b)(p-c)}$.',
+                properties: '• <b>Trọng tâm $G$:</b> Giao 3 trung tuyến, chia mỗi trung tuyến theo tỉ lệ $2:1$ từ đỉnh ($AG = \\frac{2}{3}m_a$).<br>• <b>Trực tâm $H$:</b> Giao 3 đường cao.<br>• <b>Tâm ngoại tiếp $O$:</b> Giao 3 đường trung trực, cách đều 3 đỉnh.<br>• <b>Tâm nội tiếp $I$:</b> Giao 3 đường phân giác trong, cách đều 3 cạnh.<br>• <b>Tam giác vuông cân cạnh góc vuông $a$:</b> Cạnh huyền $a\\sqrt{2}$, đường cao $h = \\frac{a\\sqrt{2}}{2}$, $S = \\frac{a^2}{2}$.',
+                trap: 'Nhầm lẫn giữa $R = \\frac{a\\sqrt{3}}{3}$ (bán kính ngoại tiếp tam giác đều) và $r = \\frac{a\\sqrt{3}}{6}$ (bán kính nội tiếp tam giác đều).'
+            },
+            {
+                id: 'geo_9',
+                category: 'hinhhoc',
+                badge: 'Mảng 1 • Hình học phẳng',
+                title: 'Toàn Bộ Các Loại Tứ Giác Phẳng & Tứ Giác Nội Tiếp',
+                keywords: 'hình thang vuông cân bình hành chữ nhật thoi vuông tứ giác nội tiếp ptoleme',
+                definition: 'Hệ thống tính chất và công thức diện tích các tứ giác thường gặp làm đáy hình chóp/lăng trụ.',
+                formula: '• <b>Hình thang:</b> $S = \\frac{(a+b)h}{2}$.<br>• <b>Hình bình hành:</b> $S = a \\cdot h_a = ab\\sin\\alpha$.<br>• <b>Hình thoi:</b> $S = \\frac{1}{2}d_1 d_2 = a^2\\sin\\alpha$.<br>• <b>Hình vuông cạnh $a$:</b> Đường chéo $d = a\\sqrt{2}$, $S = a^2$, $R = \\frac{a\\sqrt{2}}{2}$.<br>• <b>Định lý Ptoleme (Tứ giác nội tiếp $ABCD$):</b> $AC \\cdot BD = AB \\cdot CD + AD \\cdot BC$.',
+                properties: '• <b>Hình thoi có 1 góc $60^\\circ$ (hoặc $120^\\circ$):</b> Gồm 2 tam giác đều cạnh $a$ ghép lại $\\Rightarrow$ đường chéo ngắn bằng $a$, đường chéo dài bằng $a\\sqrt{3}$, $S = \\frac{a^2\\sqrt{3}}{2}$.<br>• <b>Hình thang vuông đặc biệt:</b> Đáy lớn $2a$, đáy nhỏ $a$, cạnh bên vuông góc $a \\Rightarrow$ chia thành 1 hình vuông cạnh $a$ và 1 tam giác vuông cân cạnh $a$, góc nhọn đáy $45^\\circ$, tam giác $ACD$ vuông cân tại $C$.<br>• <b>Dấu hiệu tứ giác nội tiếp:</b> Tổng hai góc đối bằng $180^\\circ$, hoặc hai đỉnh kề cùng nhìn cạnh đối diện dưới góc bằng nhau.',
+                trap: 'Tưởng hình thoi nào cũng nội tiếp được đường tròn (chỉ hình vuông mới nội tiếp được đường tròn).'
+            },
+            {
+                id: 'geo_10',
+                category: 'hinhhoc',
+                badge: 'Mảng 1 • Hình học Oxyz',
+                title: 'Phương Trình Mặt Phẳng Trong Oxyz (Đầy Đủ Dạng & Tính Chất)',
+                keywords: 'mặt phẳng oxyz đoạn chắn vectơ pháp tuyến khoảng cách góc vị trí tương đối',
+                definition: 'Mặt phẳng $(P)$ đi qua $M_0(x_0; y_0; z_0)$ có VTPT $\\vec{n}=(A; B; C) \\neq \\vec{0}$.',
+                formula: '• <b>Tổng quát:</b> $A(x-x_0)+B(y-y_0)+C(z-z_0)=0 \\Leftrightarrow Ax+By+Cz+D=0$.<br>• <b>Phương trình đoạn chắn</b> (cắt $Ox, Oy, Oz$ tại $A(a;0;0), B(0;b;0), C(0;0;c)$ với $abc \\neq 0$): $\\frac{x}{a} + \\frac{y}{b} + \\frac{z}{c} = 1$.<br>• <b>Khoảng cách:</b> $d(M_0, (P)) = \\frac{|Ax_0+By_0+Cz_0+D|}{\\sqrt{A^2+B^2+C^2}}$.<br>• <b>Góc giữa 2 mặt phẳng:</b> $\\cos((P),(Q)) = \\frac{|\\vec{n}_1 \\cdot \\vec{n}_2|}{|\\vec{n}_1| \\cdot |\\vec{n}_2|}$.',
+                properties: '• $(P)$ khuyết $z$ ($Ax+By+D=0$) $\\Rightarrow (P) \\parallel Oz$ hoặc chứa $Oz$.<br>• $(P)$ khuyết $D$ ($Ax+By+Cz=0$) $\\Rightarrow (P)$ đi qua gốc tọa độ $O$.<br>• Tích có hướng $[\\vec{u}, \\vec{v}]$ cho ra vectơ vuông góc với cả hai vectơ $\\vec{u}$ và $\\vec{v}$.',
+                trap: 'Quên trị tuyệt đối ở tử số công thức tính khoảng cách $d(M_0, (P))$ và góc giữa hai mặt phẳng.'
+            },
+            {
+                id: 'geo_11',
+                category: 'hinhhoc',
+                badge: 'Mảng 1 • Hình học Oxyz',
+                title: 'Phương Trình Đường Thẳng Trong Oxyz & Vị Trí Tương Đối',
+                keywords: 'đường thẳng oxyz tham số chính tắc chéo nhau cắt nhau hình chiếu đối xứng',
+                definition: 'Đường thẳng $d$ đi qua $M_0(x_0; y_0; z_0)$ có VTCP $\\vec{u}=(a; b; c) \\neq \\vec{0}$.',
+                formula: '• <b>Tham số:</b> $\\begin{cases} x = x_0 + at \\\\ y = y_0 + bt \\\\ z = z_0 + ct \\end{cases}$ ($t \\in \\mathbb{R}$).<br>• <b>Chính tắc</b> ($abc \\neq 0$): $\\frac{x-x_0}{a} = \\frac{y-y_0}{b} = \\frac{z-z_0}{c}$.<br>• <b>Khoảng cách điểm đến đường thẳng:</b> $d(M, d) = \\frac{|[\\overrightarrow{M_0M}, \\vec{u}]|}{|\\vec{u}|}$.<br>• <b>Khoảng cách 2 đường chéo nhau:</b> $d(d_1, d_2) = \\frac{|[\\vec{u}_1, \\vec{u}_2] \\cdot \\overrightarrow{M_1M_2}|}{|[\\vec{u}_1, \\vec{u}_2]|}$.',
+                properties: '• <b>Xét vị trí $d_1, d_2$:</b><br>1. $[\\vec{u}_1, \\vec{u}_2] \\neq \\vec{0}$ và $[\\vec{u}_1, \\vec{u}_2] \\cdot \\overrightarrow{M_1M_2} \\neq 0 \\Leftrightarrow$ Chéo nhau.<br>2. $[\\vec{u}_1, \\vec{u}_2] \\neq \\vec{0}$ và $[\\vec{u}_1, \\vec{u}_2] \\cdot \\overrightarrow{M_1M_2} = 0 \\Leftrightarrow$ Cắt nhau.<br>• <b>Tìm hình chiếu $H$ của $M$ lên $d$:</b> Tham số hóa $H(x_0+at; y_0+bt; z_0+ct)$ rồi giải $\\overrightarrow{MH} \\cdot \\vec{u} = 0$. Điểm đối xứng $M\' = 2H - M$.',
+                trap: 'Viết phương trình chính tắc khi một trong các tọa độ của VTCP $\\vec{u}$ bằng $0$ (mẫu số bằng $0$ là sai).'
+            },
+            {
+                id: 'geo_12',
+                category: 'hinhhoc',
+                badge: 'Mảng 1 • Hình học Oxyz',
+                title: 'Mặt Cầu Trong Oxyz & Tương Giao Mặt Cầu - Mặt Phẳng',
+                keywords: 'mặt cầu oxyz tâm bán kính tiếp xúc giao tuyến đường tròn',
+                definition: 'Mặt cầu $(S)$ tâm $I(a; b; c)$, bán kính $R > 0$.',
+                formula: '• <b>Dạng chính tắc:</b> $(x-a)^2 + (y-b)^2 + (z-c)^2 = R^2$.<br>• <b>Dạng khai triển:</b> $x^2 + y^2 + z^2 - 2ax - 2by - 2cz + d = 0$ (ĐK: $a^2 + b^2 + c^2 - d > 0$, khi đó $R = \\sqrt{a^2+b^2+c^2-d}$).<br>• <b>Giao tuyến mặt cầu & mặt phẳng:</b> Khi $d(I,(P)) < R$, giao tuyến là đường tròn bán kính $r = \\sqrt{R^2 - d^2(I,(P))}$.',
+                properties: '• $(P)$ tiếp xúc với $(S) \\Leftrightarrow d(I,(P)) = R$.<br>• Đường thẳng $\\Delta$ tiếp xúc với $(S) \\Leftrightarrow d(I,\\Delta) = R$.<br>• Mặt cầu ngoại tiếp tứ diện $ABCD$: Giải hệ 4 phương trình thay tọa độ $A, B, C, D$ vào dạng khai triển.',
+                trap: 'Quên chia đôi hệ số của $x, y, z$ (và đổi dấu) khi tìm tâm $I$ từ phương trình mặt cầu dạng khai triển.'
+            },
+
+            // === MẢNG 2: CÔNG THỨC GIẢI NHANH TRẮC NGHIỆM (5 MỤC) ===
+            {
+                id: 'fast_1',
+                category: 'gianhanh',
+                badge: 'Mảng 2 • Giải nhanh Giải tích',
+                title: 'Công Thức Giải Nhanh Hàm Bậc 3 ($y = ax^3+bx^2+cx+d$)',
+                keywords: 'hàm bậc 3 cực trị đối xứng đường thẳng qua hai điểm cực trị',
+                definition: 'Bộ công thức rút gọn giúp giải trong 15 giây các bài toán cực trị, đối xứng và viết phương trình đường thẳng đi qua 2 điểm cực trị của đồ thị hàm bậc 3.',
+                formula: '• <b>Điều kiện có 2 cực trị:</b> $\\Delta\'_{y\'} = b^2 - 3ac > 0$.<br>• <b>Đường thẳng qua 2 điểm cực trị:</b> $y = \\left(\\frac{2c}{3} - \\frac{2b^2}{9a}\\right)x + d - \\frac{bc}{9a}$ (hoặc lấy $y$ chia đa thức cho $y\'$ lấy phần dư).<br>• <b>Hai cực trị nằm về 2 phía trục $Oy$:</b> $ac < 0$.<br>• <b>Hai cực trị nằm về 2 phía trục $Ox$:</b> $y_{\\text{CĐ}} \\cdot y_{\\text{CT}} < 0$.',
+                properties: '• Đồ thị hàm bậc 3 luôn nhận điểm uốn $I\\left(-\\frac{b}{3a}; y\\left(-\\frac{b}{3a}\\right)\\right)$ làm tâm đối xứng.<br>• Khoảng cách giữa hai điểm cực trị: $AB = \\sqrt{(x_1-x_2)^2 + (y_1-y_2)^2}$.',
+                trap: 'Áp dụng công thức đường thẳng qua 2 cực trị khi $b^2 - 3ac \\le 0$ (lúc này hàm không có cực trị).'
+            },
+            {
+                id: 'fast_2',
+                category: 'gianhanh',
+                badge: 'Mảng 2 • Giải nhanh Giải tích',
+                title: 'Công Thức Giải Nhanh Tam Giác Cực Trị Hàm Trùng Phương',
+                keywords: 'hàm trùng phương tam giác cực trị vuông cân đều diện tích',
+                definition: 'Cho hàm số $y = ax^4 + bx^2 + c$ ($a \\neq 0$). Khi $ab < 0$, đồ thị có 3 điểm cực trị $A(0; c)$, $B\\left(-\\sqrt{-\\frac{b}{2a}}; c - \\frac{b^2}{4a}\\right)$, $C\\left(\\sqrt{-\\frac{b}{2a}}; c - \\frac{b^2}{4a}\\right)$ tạo thành tam giác cân tại $A$.',
+                formula: '• <b>Tam giác $ABC$ vuông cân tại $A$:</b> $b^3 + 8a = 0$.<br>• <b>Tam giác $ABC$ đều:</b> $b^3 + 24a = 0$.<br>• <b>Diện tích $\\triangle ABC$:</b> $S_{\\triangle ABC} = \\sqrt{-\\frac{b^5}{32a^3}}$.<br>• <b>Bán kính đường tròn ngoại tiếp $\\triangle ABC$:</b> $R = \\frac{b^3 - 8a}{8ab}$.',
+                properties: '• Trục $Oy$ luôn là trục đối xứng của đồ thị hàm trùng phương.<br>• Góc ở đỉnh $A$ thỏa mãn $\\tan\\frac{A}{2} = \\sqrt{-\\frac{8a}{b^3}}$.',
+                trap: 'Quên kiểm tra điều kiện tiên quyết $ab < 0$ trước khi giải phương trình $b^3 + 8a = 0$ hoặc $b^3 + 24a = 0$.'
+            },
+            {
+                id: 'fast_3',
+                category: 'gianhanh',
+                badge: 'Mảng 2 • Giải nhanh Hình học',
+                title: 'Tỷ Số Thể Tích Simson, Hình Hộp & Lăng Trụ Tam Giác',
+                keywords: 'tỷ số thể tích simson hình hộp lăng trụ tam giác cắt mặt phẳng',
+                definition: 'Các công thức tính nhanh tỷ số thể tích khi một mặt phẳng cắt các cạnh bên của khối chóp hoặc khối lăng trụ.',
+                formula: '• <b>Định lý Simson (Chóp tam giác $S.ABC$):</b> Trên $SA, SB, SC$ lấy $A\', B\', C\'$: $\\frac{V_{S.A\'B\'C\'}}{V_{S.ABC}} = \\frac{SA\'}{SA} \\cdot \\frac{SB\'}{SB} \\cdot \\frac{SC\'}{SC}$.<br>• <b>Chóp tứ giác đáy hình bình hành $S.ABCD$:</b> Mặt phẳng cắt $SA, SB, SC, SD$ tại $A\', B\', C\', D\'$ với $\\frac{SA}{SA\'}=x, \\frac{SB}{SB\'}=y, \\frac{SC}{SC\'}=z, \\frac{SD}{SD\'}=t \\Rightarrow x + z = y + t$ và $\\frac{V_{S.A\'B\'C\'D\'}}{V_{S.ABCD}} = \\frac{x+y+z+t}{4xyzt}$.<br>• <b>Lăng trụ tam giác $ABC.A\'B\'C\'$:</b> Cắt 3 cạnh bên theo tỷ số $x, y, z \\Rightarrow \\frac{V_{\\text{dưới}}}{V_{\\text{lăng trụ}}} = \\frac{x+y+z}{3}$.',
+                properties: '• Hình chóp tứ diện tạo bởi 4 đỉnh không kề nhau của hình hộp có thể tích bằng $\\frac{1}{3} V_{\\text{hộp}}$.<br>• Khối bát diện đều tạo bởi tâm các mặt của hình lập phương cạnh $a$ có thể tích $V = \\frac{a^3}{6}$.',
+                trap: 'Áp dụng công thức Simson trực tiếp cho chóp tứ giác (chỉ đúng cho chóp tam giác!).'
+            },
+            {
+                id: 'fast_4',
+                category: 'gianhanh',
+                badge: 'Mảng 2 • Giải nhanh Thực tế',
+                title: 'Bài Toán Lãi Kép, Gửi Tiết Kiệm Định Kỳ & Trả Góp Ngân Hàng',
+                keywords: 'lãi kép gửi tiết kiệm trả góp tăng trưởng dân số',
+                definition: 'Ứng dụng cấp số nhân và hàm số mũ để tính nhanh tiền lãi, tiền trả góp hàng tháng sau $n$ kỳ hạn với lãi suất $r$/kỳ.',
+                formula: '• <b>Gửi 1 lần $A$ đồng:</b> $T_n = A(1+r)^n$.<br>• <b>Gửi đều đặn đầu mỗi tháng $A$ đồng:</b> $T_n = \\frac{A(1+r)}{r}[(1+r)^n - 1]$.<br>• <b>Vay $A$ đồng, trả góp cuối mỗi tháng $X$ đồng cho hết nợ sau $n$ tháng:</b> $X = \\frac{A \\cdot r (1+r)^n}{(1+r)^n - 1}$.',
+                properties: '• Nếu lãi suất năm là $R\\%$ nhưng ghép lãi theo tháng thì lãi suất mỗi kỳ là $r = \\frac{R\\%}{12}$.',
+                trap: 'Nhầm lẫn giữa gửi tiền vào <b>đầu tháng</b> (có nhân thêm $(1+r)$) với trả góp vào <b>cuối tháng</b>.'
+            },
+            {
+                id: 'fast_5',
+                category: 'gianhanh',
+                badge: 'Mảng 2 • Giải nhanh Tích phân',
+                title: 'Diện Tích Parabol, Elip & Tích Phân Hàm Chẵn / Lẻ',
+                keywords: 'diện tích parabol elip tích phân hàm chẵn hàm lẻ',
+                definition: 'Công thức tính nhanh diện tích các hình phẳng đặc biệt không cần lập tích phân phức tạp.',
+                formula: '• <b>Diện tích hình phẳng giới hạn bởi Parabol và trục hoành</b> (bề rộng đáy $b$, chiều cao $h$): $S = \\frac{2}{3} b \\cdot h$.<br>• <b>Diện tích hình Elip $\\frac{x^2}{a^2} + \\frac{y^2}{b^2} = 1$:</b> $S = \\pi a b$.<br>• <b>Tích phân trên đoạn đối xứng $[-a; a]$:</b><br>- Nếu $f(x)$ là hàm lẻ ($f(-x) = -f(x)$): $\\int_{-a}^a f(x)\\,dx = 0$.<br>- Nếu $f(x)$ là hàm chẵn ($f(-x) = f(x)$): $\\int_{-a}^a f(x)\\,dx = 2\\int_0^a f(x)\\,dx$.<br>- $\\int_{-a}^a \\frac{f(x)}{b^x + 1}\\,dx = \\int_0^a f(x)\\,dx$ (với $f(x)$ chẵn, $b > 0$).',
+                properties: '• Hàm đa thức chỉ chứa bậc lẻ (như $x^3 - 3x$) là hàm lẻ; chỉ chứa bậc chẵn (như $x^4 + 2x^2 + 1$) là hàm chẵn.',
+                trap: 'Áp dụng tính chất hàm chẵn/lẻ khi cận tích phân không đối xứng.'
+            },
+
+            // === MẢNG 3: PHƯƠNG PHÁP GIẢI BÀI & ĐẠI TOÀN THƯ ĐẾM TỔ HỢP (9 MỤC) ===
+            {
+                id: 'meth_1',
+                category: 'phuongphap',
+                badge: 'Mảng 3 • Kỹ thuật đếm cơ bản',
+                title: 'Quy Tắc Cộng - Nhân, Hoán Vị, Chỉnh Hợp & Tổ Hợp',
+                keywords: 'quy tắc cộng quy tắc nhân hoán vị chỉnh hợp tổ hợp không lặp',
+                definition: 'Nền tảng cốt lõi của mọi bài toán đếm trong Đại số tổ hợp.',
+                formula: '• <b>Quy tắc cộng:</b> Công việc chia làm các phương án <i>độc lập</i> $A_1, A_2, ... \\Rightarrow n(A_1 \\cup A_2) = n(A_1) + n(A_2)$.<br>• <b>Quy tắc nhân:</b> Công việc gồm các bước <i>liên tiếp</i> $B_1, B_2, ... \\Rightarrow N = n_1 \\cdot n_2 \\cdots n_k$.<br>• <b>Hoán vị ($n$ phần tử):</b> $P_n = n!$ (sắp xếp tất cả $n$ phần tử).<br>• <b>Chỉnh hợp chập $k$ của $n$:</b> $A_n^k = \\frac{n!}{(n-k)!}$ (chọn $k$ từ $n$ và <b>có sắp thứ tự</b>).<br>• <b>Tổ hợp chập $k$ của $n$:</b> $C_n^k = \\frac{n!}{k!(n-k)!}$ (chọn $k$ từ $n$ và <b>không phân biệt thứ tự</b>).',
+                properties: '• Tính chất đối xứng: $C_n^k = C_n^{n-k}$.<br>• Công thức Pascal: $C_n^k + C_n^{k+1} = C_{n+1}^{k+1}$.<br>• Tổng hệ số nhị thức: $C_n^0 + C_n^1 + ... + C_n^n = 2^n$.',
+                trap: 'Nhầm lẫn giữa Chỉnh hợp (có phân biệt vai trò/vị trí như bầu lớp trưởng, lớp phó) và Tổ hợp (chọn nhóm 3 người đi trực nhật).'
+            },
+            {
+                id: 'meth_2',
+                category: 'phuongphap',
+                badge: 'Mảng 3 • Kỹ thuật đếm nâng cao',
+                title: 'Hoán Vị Lặp, Hoán Vị Vòng Tròn & Hoán Vị Sai Chỗ ($D_n$)',
+                keywords: 'hoán vị lặp hoán vị vòng tròn bàn tròn hoán vị sai chỗ không đúng vị trí derangements',
+                definition: 'Ba biến thể kinh điển của bài toán hoán vị thường xuất hiện ở mức độ Vận dụng - Vận dụng cao.',
+                formula: '• <b>Hoán vị lặp:</b> Sắp xếp $n$ phần tử trong đó có $n_1$ phần tử loại 1 giống nhau, $n_2$ loại 2,..., $n_k$ loại $k$ ($n_1+...+n_k=n$):<br>$$P_n(n_1, n_2, ..., n_k) = \\frac{n!}{n_1! \\cdot n_2! \\cdots n_k!}$$<br>• <b>Hoán vị vòng tròn (xếp $n$ người quanh bàn tròn không đánh số):</b><br>$$Q_n = (n-1)!$$<br>• <b>Hoán vị sai chỗ ($D_n$ — xếp $n$ lá thư vào $n$ phong bì sao cho không lá nào đúng địa chỉ):</b><br>$$D_n = n! \\left(1 - \\frac{1}{1!} + \\frac{1}{2!} - \\frac{1}{3!} + ... + (-1)^n \\frac{1}{n!}\\right)$$<br>Giá trị nhớ nhanh: $D_1 = 0, D_2 = 1, D_3 = 2, D_4 = 9, D_5 = 44$.',
+                properties: '• Trong bài toán bàn tròn có <b>đánh số ghế</b> (ghế 1, ghế 2,..., ghế $n$): Số cách xếp là $n!$ (như hàng ngang), KHÔNG phải $(n-1)!$.<br>• Công thức truy hồi hoán vị sai chỗ: $D_n = (n-1)(D_{n-1} + D_{n-2})$.',
+                trap: 'Quên chia cho $n_i!$ khi đếm số cách lập số từ các chữ số bị lặp lại (ví dụ từ các chữ số $1, 1, 2, 2, 3$).'
+            },
+            {
+                id: 'meth_3',
+                category: 'phuongphap',
+                badge: 'Mảng 3 • Kỹ thuật đếm nâng cao',
+                title: 'Kỹ Thuật Bó Phần Tử & Lùa Cừu Vào Chuồng (Chèn Vách Ngăn)',
+                keywords: 'bó phần tử cạnh nhau lùa cừu vào chuồng chèn vách ngăn không cạnh nhau xen kẽ',
+                definition: 'Hai kỹ thuật xử lý đối lập cho các bài toán ràng buộc vị trí "đứng cạnh nhau" và "không đứng cạnh nhau".',
+                formula: '• <b>Kỹ thuật Bó phần tử (Luôn đứng cạnh nhau):</b><br>Bước 1: Buộc $k$ phần tử phải đứng cạnh nhau thành 1 "bó" (có $k!$ cách hoán vị nội bộ trong bó).<br>Bước 2: Xếp bó đó cùng $(n-k)$ phần tử còn lại $\\Rightarrow$ có $(n-k+1)!$ cách.<br>Tổng số cách: $k! \\cdot (n-k+1)!$.<br>• <b>Kỹ thuật Lùa cừu vào chuồng / Chèn vách ngăn (Không đứng cạnh nhau):</b><br>Xếp $m$ phần tử "vách ngăn" trước $\\Rightarrow$ có $m!$ cách và tạo ra $(m+1)$ khoảng trống (kể cả 2 đầu).<br>Chọn $k$ khoảng trống trong $(m+1)$ khoảng trống để đặt $k$ phần tử cần tách rời ($k \\le m+1$): $A_{m+1}^k$ cách (nếu phân biệt) hoặc $C_{m+1}^k$ cách (nếu giống nhau).',
+                properties: '• Nếu yêu cầu "không có 2 bạn nữ nào ngồi cạnh nhau" khi xếp $m$ nam và $k$ nữ: Xếp $m$ nam trước tạo $m+1$ khe trống, rồi xếp $k$ nữ vào $k$ khe $\\Rightarrow m! \\cdot A_{m+1}^k$.',
+                trap: 'Lấy phần bù (tất cả trừ đi trường hợp tất cả nữ ngồi cạnh nhau) khi có từ 3 bạn nữ trở lên — vì phủ định của "không có 2 nữ cạnh nhau" là "có ít nhất 2 nữ cạnh nhau", không phải "tất cả nữ cạnh nhau"!'
+            },
+            {
+                id: 'meth_4',
+                category: 'phuongphap',
+                badge: 'Mảng 3 • Kỹ thuật đếm nâng cao',
+                title: 'Bài Toán Chia Kẹo Euler & Bổ Đề Kaplansky',
+                keywords: 'chia kẹo euler nghiệm nguyên dương không âm kaplansky không kề nhau đường thẳng vòng tròn',
+                definition: '• <b>Chia kẹo Euler:</b> Chia $n$ viên kẹo giống hệt nhau cho $k$ đứa trẻ (tìm số nghiệm nguyên của phương trình $x_1 + x_2 + ... + x_k = n$).<br>• <b>Bổ đề Kaplansky:</b> Chọn $k$ phần tử từ tập $\\{1, 2, ..., n\\}$ sao cho không có 2 phần tử nào đứng kề nhau.',
+                formula: '• <b>Chia kẹo Euler (Mỗi em có ít nhất 1 kẹo — nghiệm nguyên dương $x_i \\ge 1$):</b><br>$$\\text{Số cách} = C_{n-1}^{k-1} \\quad (n \\ge k)$$<br>• <b>Chia kẹo Euler (Có em có thể không có kẹo — nghiệm nguyên không âm $x_i \\ge 0$):</b><br>$$\\text{Số cách} = C_{n+k-1}^{k-1}$$<br>• <b>Bổ đề Kaplansky trên đường thẳng:</b> Số cách chọn $k$ số từ $1..n$ không có 2 số liên tiếp là $C_{n-k+1}^k$.<br>• <b>Bổ đề Kaplansky trên vòng tròn:</b> Số cách chọn $k$ điểm không kề nhau trên đa giác đều $n$ đỉnh là $\\frac{n}{n-k} C_{n-k}^k$.',
+                properties: '• Nếu điều kiện là $x_i \\ge a_i$, ta đặt ẩn phụ $y_i = x_i - a_i \\ge 0$ để đưa về bài toán nghiệm nguyên không âm.',
+                trap: 'Nhầm lẫn giữa $C_{n-1}^{k-1}$ (nghiệm nguyên dương $x_i \\ge 1$) và $C_{n+k-1}^{k-1}$ (nghiệm nguyên không âm $x_i \\ge 0$).'
+            },
+            {
+                id: 'meth_5',
+                category: 'phuongphap',
+                badge: 'Mảng 3 • Kỹ thuật đếm nâng cao',
+                title: 'Nguyên Lý Bao Hàm - Loại Trừ, Vết Dầu Loang & Tô Màu',
+                keywords: 'bao hàm loại trừ vết dầu loang tô màu hình quạt đa diện',
+                definition: 'Các phương pháp giải quyết bài toán đếm phức tạp có nhiều điều kiện chồng chéo hoặc đếm trên cấu trúc hình học/lưới ô vuông.',
+                formula: '• <b>Nguyên lý Bao hàm - Loại trừ (3 tập hợp):</b><br>$$|A \\cup B \\cup C| = |A|+|B|+|C| - |A\\cap B| - |B\\cap C| - |C\\cap A| + |A\\cap B\\cap C|$$<br>• <b>Bài toán Tô màu hình tròn chia $n$ hình quạt bằng $k$ màu</b> (hai hình quạt kề nhau khác màu):<br>$$S_n = (k-1)^n + (-1)^n (k-1)$$',
+                properties: '• <b>Thuật toán Vết dầu loang (Loang trên lưới / đồ thị):</b> Đếm số bước đi ngắn nhất hoặc số miền liên thông bằng cách loang dần từ ô xuất phát theo từng lớp lân cận (tương tự BFS), đánh dấu các ô đã đi qua để không lặp.<br>• <b>Tô màu khối đa diện (Lập phương / Tứ diện):</b> Cố định màu của 1 mặt đáy để khử phép quay đối xứng trong không gian, sau đó xét các trường hợp màu của mặt đối diện.',
+                trap: 'Trong bài toán tô màu hình quạt tròn, nhân theo dây chuyền $k(k-1)^{n-1}$ là sai vì hình quạt thứ $n$ còn kề với hình quạt thứ $1$.'
+            },
+            {
+                id: 'meth_6',
+                category: 'phuongphap',
+                badge: 'Mảng 3 • Phương pháp Giải tích',
+                title: 'Phương Pháp Cô Lập Tham Số $m$ & Biện Luận Số Nghiệm',
+                keywords: 'cô lập tham số m biện luận số nghiệm cực trị tương giao',
+                definition: 'Đưa phương trình hoặc bất phương trình chứa tham số $m$ về dạng $f(x) = g(m)$ hoặc $f(x) \\ge g(m)$ để khảo sát hàm số không chứa tham số.',
+                formula: '• $\\forall x \\in D, f(x) \\ge g(m) \\Leftrightarrow \\min_{x \\in D} f(x) \\ge g(m)$ (nếu tồn tại min).<br>• $\\exists x \\in D, f(x) \\ge g(m) \\Leftrightarrow \\max_{x \\in D} f(x) \\ge g(m)$.<br>• $\\forall x \\in D, f(x) \\le g(m) \\Leftrightarrow \\max_{x \\in D} f(x) \\le g(m)$.<br>• $\\exists x \\in D, f(x) \\le g(m) \\Leftrightarrow \\min_{x \\in D} f(x) \\le g(m)$.',
+                properties: '• Chú ý phân biệt giữa dấu $\\ge$ (lấy cả giá trị biên nếu đạt dấu bằng tại đầu mút) và dấu $>$ (không đạt dấu bằng tại đầu mút mở).',
+                trap: 'Khi chia hai vế cho một biểu thức $h(x)$ chứa biến $x$, quên xét trường hợp $h(x) = 0$ hoặc quên đổi chiều bất phương trình khi $h(x) < 0$.'
+            },
+            {
+                id: 'meth_7',
+                category: 'phuongphap',
+                badge: 'Mảng 3 • Phương pháp Giải tích',
+                title: 'Kỹ Thuật Ghép Trục Khảo Sát Hàm Hợp $y = f(u(x))$',
+                keywords: 'ghép trục hàm hợp cực trị số nghiệm phương trình',
+                definition: 'Sơ đồ hóa sự biến thiên của hàm hợp $y = f(u(x))$ thông qua 3 tầng biến thiên: $x \\rightarrow u(x) \\rightarrow f(u)$.',
+                formula: '<b>Quy trình 3 bước ghép trục:</b><br>1. Tìm tập xác định của $x$, tính $u\'(x) = 0$ để tìm các điểm cực trị $x_1, x_2, ...$ của hàm trong $u(x)$.<br>2. Lập bảng biến thiên của $u(x)$ theo $x$. Trên mỗi khoảng đơn điệu của $u$, điền thêm các điểm cực trị của hàm ngoài $f(t)$ nằm lọt vào khoảng giá trị của $u$.<br>3. Suy ra chiều biến thiên của $f(u)$ dựa vào đồ thị/BBT của $f(t)$.',
+                properties: '• Số điểm cực trị của $y = f(u(x))$ bằng tổng số nghiệm bội lẻ của $u\'(x) = 0$ và số nghiệm bội lẻ của $f\'(u(x)) = 0$.',
+                trap: 'Điền thiếu các điểm cực trị của $f(t)$ khi $u(x)$ chạy qua nhiều khoảng tăng/giảm liên tiếp.'
+            },
+            {
+                id: 'meth_8',
+                category: 'phuongphap',
+                badge: 'Mảng 3 • Phương pháp Hình học',
+                title: 'Phương Pháp Tọa Độ Hóa Oxyz Giải Hình Học Cổ Điển',
+                keywords: 'tọa độ hóa oxyz hình học không gian góc khoảng cách',
+                definition: 'Gắn hệ trục tọa độ vuông góc $Oxyz$ vào hình chóp hoặc hình lăng trụ có sẵn 3 đường thẳng đôi một vuông góc để chuyển bài toán hình không gian sang tính toán đại số.',
+                formula: '• <b>Mẫu 1 (Chóp có $SA \\perp (ABC)$ và $\\triangle ABC$ vuông tại $A$):</b> Chọn $A(0;0;0)$, $AB \\subset Ox$, $AC \\subset Oy$, $AS \\subset Oz$.<br>• <b>Mẫu 2 (Chóp tứ giác đều $S.ABCD$):</b> Chọn tâm đáy $O(0;0;0)$, $AC \\subset Ox$, $BD \\subset Oy$, $OS \\subset Oz$.<br>• <b>Mẫu 3 (Lăng trụ đứng đáy tam giác đều cạnh $a$):</b> Chọn $O$ là trung điểm $BC$, $OB \\subset Ox$, $OA \\subset Oy$, trục qua $O$ song song $AA\'$ làm $Oz$.',
+                properties: '• Sau khi gắn tọa độ tất cả các đỉnh, mọi bài toán góc, khoảng cách, thể tích đều quy về tích có hướng và tích vô hướng.',
+                trap: 'Chọn 3 trục tọa độ không đôi một vuông góc với nhau (ví dụ đáy là tam giác đều nhưng lại chọn $AB \\subset Ox$ và $AC \\subset Oy$ là sai hoàn toàn!).'
+            },
+            {
+                id: 'meth_9',
+                category: 'phuongphap',
+                badge: 'Mảng 3 • Phương pháp Tích phân',
+                title: 'Kỹ Thuật Múa Cột (Sơ Đồ Đường Chéo) Nguyên Hàm Từng Phần',
+                keywords: 'múa cột nguyên hàm từng phần tích phân từng phần',
+                definition: 'Phương pháp lập bảng 2 cột (Cột đạo hàm $u$ và Cột nguyên hàm $dv$) để tính nhanh nguyên hàm từng phần lặp lại nhiều lần.',
+                formula: 'Thứ tự ưu tiên đặt cột <b>Đạo hàm ($u$)</b>: <b>Nhất Lô - Nhì Đa - Tam Lượng - Tứ Mũ</b>.<br>Nhân chéo từ trên xuống dưới theo quy tắc đan dấu: $+, -, +, -, ...$',
+                properties: '• Với dạng Đa thức $\\times$ Lượng giác hoặc Đa thức $\\times$ Mũ: Đạo hàm cột $u$ cho đến khi về $0$.<br>• Với dạng Mũ $\\times$ Lượng giác: Đạo hàm 2 lần rồi nhân ngang hàng cuối cùng để chuyển vế giải phương trình tìm $I$.',
+                trap: 'Quên đan dấu trừ ($-$) ở đường chéo thứ hai hoặc lấy nhầm đạo hàm ở cột nguyên hàm $dv$.'
+            },
+
+            // === MẢNG 4: GIẢI TÍCH, XÁC SUẤT NÂNG CAO & THỐNG KÊ GHÉP NHÓM (6 MỤC) ===
+            {
+                id: 'calc_1',
+                category: 'giaitich',
+                badge: 'Mảng 4 • Giải tích',
+                title: 'Đạo Hàm, Tính Đơn Điệu & Cực Trị Hàm Số',
+                keywords: 'đạo hàm đơn điệu đồng biến nghịch biến cực trị hàm phân thức',
+                definition: 'Điều kiện cần và đủ để hàm số đồng biến, nghịch biến trên khoảng $K$ hoặc trên từng khoảng xác định.',
+                formula: '• Hàm bậc nhất trên bậc nhất $y = \\frac{ax+b}{cx+d}$ ($c \\neq 0, ad-bc \\neq 0$):<br>$$y\' = \\frac{ad - bc}{(cx+d)^2}$$<br>- Đồng biến trên từng khoảng xác định $\\Leftrightarrow ad - bc > 0$.<br>- Nghịch biến trên từng khoảng xác định $\\Leftrightarrow ad - bc < 0$.<br>• Đồng biến trên khoảng $(m; n)$: $ad - bc > 0$ và nghiệm mẫu $x = -\\frac{d}{c} \\notin (m; n)$.',
+                properties: '• Hàm số phân thức bậc 1/bậc 1 không bao giờ có cực trị.<br>• Định lý Fermat: Nếu $f(x)$ có đạo hàm và đạt cực trị tại $x_0$ thì $f\'(x_0) = 0$.',
+                trap: 'Quên điều kiện tiệm cận đứng $x = -\\frac{d}{c} \\notin (\\alpha; \\beta)$ khi biện luận hàm phân thức đơn điệu trên khoảng $(\\alpha; \\beta)$.'
+            },
+            {
+                id: 'calc_2',
+                category: 'giaitich',
+                badge: 'Mảng 4 • Giải tích',
+                title: 'Hàm Số Mũ, Lũy Thừa & Logarit (Kèm Điều Kiện Xác Định)',
+                keywords: 'mũ lũy thừa logarit điều kiện xác định bất phương trình mũ',
+                definition: 'Hệ thống công thức biến đổi logarit và tập xác định của hàm lũy thừa $y = x^\\alpha$ tùy theo số mũ $\\alpha$.',
+                formula: '• <b>Tập xác định $y = x^\\alpha$:</b><br>- $\\alpha \\in \\mathbb{Z}^+$: $D = \\mathbb{R}$.<br>- $\\alpha \\in \\mathbb{Z}^- \\cup \\{0\\}$: $D = \\mathbb{R} \\setminus \\{0\\}$.<br>- $\\alpha \\notin \\mathbb{Z}$: $D = (0; +\\infty)$.<br>• <b>Công thức Logarit</b> ($0 < a \\neq 1; b, c > 0$):<br>$\\log_a(bc) = \\log_a b + \\log_a c$; $\\log_a(b^\\alpha) = \\alpha\\log_a b$; $\\log_{a^\\beta} b = \\frac{1}{\\beta}\\log_a b$; $\\log_a b = \\frac{\\ln b}{\\ln a}$.',
+                properties: '• Khi giải bất phương trình $\\log_a f(x) > \\log_a g(x)$:<br>- Nếu $a > 1$: Giữ nguyên chiều $f(x) > g(x) > 0$.<br>- Nếu $0 < a < 1$: Đổi chiều $0 < f(x) < g(x)$.',
+                trap: 'Khi đưa số mũ chẵn ra ngoài logarit: $\\log_a(x^2) = 2\\log_a |x|$ (quên dấu trị tuyệt đối $|x|$ là mất nghiệm âm!).'
+            },
+            {
+                id: 'calc_3',
+                category: 'giaitich',
+                badge: 'Mảng 4 • Giải tích',
+                title: 'Nguyên Hàm, Tích Phân & Ứng Dụng Diện Tích / Thể Tích',
+                keywords: 'nguyên hàm tích phân diện tích hình phẳng thể tích vật thể tròn xoay',
+                definition: 'Ứng dụng tích phân xác định để tính diện tích hình phẳng và thể tích khối tròn xoay khi quay quanh trục $Ox$.',
+                formula: '• <b>Diện tích hình phẳng</b> giới hạn bởi $y=f(x), y=g(x), x=a, x=b$: $S = \\int_a^b |f(x) - g(x)|\\,dx$.<br>• <b>Thể tích khối tròn xoay</b> quay quanh trục $Ox$: $V = \\pi \\int_a^b f^2(x)\\,dx$.<br>• <b>Thể tích vật thể có thiết diện $S(x)$</b> vuông góc trục $Ox$: $V = \\int_a^b S(x)\\,dx$.',
+                properties: '• Thể tích khối tròn xoay tạo bởi miền giới hạn bởi 2 đường $y=f(x), y=g(x)$ nằm cùng phía với $Ox$: $V = \\pi \\int_a^b |f^2(x) - g^2(x)|\\,dx$.',
+                trap: 'Quên hệ số $\\pi$ trong công thức thể tích khối tròn xoay, hoặc viết nhầm thành $\\pi \\int_a^b [f(x) - g(x)]^2\\,dx$.'
+            },
+            {
+                id: 'calc_4',
+                category: 'giaitich',
+                badge: 'Mảng 4 • Xác suất nâng cao',
+                title: 'Xác Suất Có Điều Kiện, Xác Suất Toàn Phần & Định Lý Bayes',
+                keywords: 'xác suất có điều kiện xác suất toàn phần định lý bayes sơ đồ cây',
+                definition: 'Bộ ba công thức xác suất trọng tâm trong chương trình Toán THPT mới, chuyên giải các bài toán phân tầng 2 giai đoạn (sơ đồ cây).',
+                formula: '• <b>Xác suất có điều kiện:</b> $P(A|B) = \\frac{P(A \\cap B)}{P(B)}$ (với $P(B) > 0$).<br>• <b>Công thức nhân xác suất:</b> $P(A \\cap B) = P(B) \\cdot P(A|B) = P(A) \\cdot P(B|A)$.<br>• <b>Công thức Xác suất toàn phần</b> (với $B_1, B_2, ..., B_n$ là hệ biến cố đầy đủ):<br>$$P(A) = P(B_1)P(A|B_1) + P(B_2)P(A|B_2) + ... + P(B_n)P(A|B_n)$$<br>• <b>Định lý Bayes (Tính xác suất nguyên nhân ngược lại):</b><br>$$P(B_k|A) = \\frac{P(B_k) \\cdot P(A|B_k)}{P(A)}$$',
+                properties: '• Hai biến cố $A, B$ độc lập khi và chỉ khi $P(A|B) = P(A)$ và $P(A \\cap B) = P(A) \\cdot P(B)$.<br>• Mẹo thực chiến: Vẽ <b>Sơ đồ hình cây</b> — nhánh đầu là $P(B_i)$, nhánh sau là $P(A|B_i)$. Nhân dọc theo nhánh rồi cộng các nhánh dẫn tới $A$ sẽ ra ngay $P(A)$.',
+                trap: 'Nhầm lẫn giữa $P(A|B)$ (xác suất dương tính khi bị bệnh) và $P(B|A)$ (xác suất thực sự bị bệnh khi đã có kết quả dương tính).'
+            },
+            {
+                id: 'calc_5',
+                category: 'giaitich',
+                badge: 'Mảng 4 • Thống kê chương trình mới',
+                title: 'Thống Kê Mẫu Số Liệu Ghép Nhóm (Trung Vị, Tứ Phân Vị, Mốt, Phương Sai)',
+                keywords: 'thống kê mẫu số liệu ghép nhóm trung bình trung vị tứ phân vị mốt phương sai độ lệch chuẩn khoảng tứ phân vị',
+                definition: 'Toàn bộ các số đặc trưng đo xu thế trung tâm và độ phân tán của mẫu số liệu ghép nhóm $[a_1; a_2), [a_2; a_3), ..., [a_k; a_{k+1})$ với tần số $n_1, n_2, ..., n_k$ và tổng cỡ mẫu $N = n_1 + ... + n_k$.',
+                formula: '• <b>Giá trị đại diện nhóm $i$:</b> $c_i = \\frac{a_i + a_{i+1}}{2}$.<br>• <b>Số trung bình cộng:</b> $\\bar{x} = \\frac{n_1 c_1 + n_2 c_2 + ... + n_k c_k}{N}$.<br>• <b>Tứ phân vị $Q_r$ ($r \\in \\{1, 2, 3\\}$, lưu ý Trung vị $M_e = Q_2$):</b><br>Xác định nhóm $[a_m; a_{m+1})$ đầu tiên có tần số tích lũy $cf_m \\ge \\frac{rN}{4}$:<br>$$Q_r = a_m + \\frac{\\frac{rN}{4} - cf_{m-1}}{n_m} \\cdot (a_{m+1} - a_m)$$<br>• <b>Mốt ($M_o$):</b> Nhóm $[a_m; a_{m+1})$ có tần số $n_m$ lớn nhất:<br>$$M_o = a_m + \\frac{n_m - n_{m-1}}{(n_m - n_{m-1}) + (n_m - n_{m+1})} \\cdot (a_{m+1} - a_m)$$<br>• <b>Phương sai ($s^2$) & Độ lệch chuẩn ($s$):</b><br>$$s^2 = \\frac{1}{N} \\sum_{i=1}^k n_i (c_i - \\bar{x})^2 = \\left(\\frac{1}{N}\\sum_{i=1}^k n_i c_i^2\\right) - \\bar{x}^2, \\quad s = \\sqrt{s^2}$$',
+                properties: '• <b>Khoảng biến thiên:</b> $R = a_{k+1} - a_1$.<br>• <b>Khoảng tứ phân vị:</b> $\\Delta_Q = Q_3 - Q_1$ (đo độ phân tán của $50\\%$ số liệu ở giữa, không bị ảnh hưởng bởi giá trị ngoại lệ).<br>• Độ lệch chuẩn $s$ càng nhỏ thì số liệu càng đồng đều, ít phân tán quanh giá trị trung bình.',
+                trap: 'Thay nhầm tần số $n_m$ thay vì tần số tích lũy của nhóm đứng trước $cf_{m-1}$ vào công thức tính Tứ phân vị $Q_r$ và Trung vị $M_e$.'
+            },
+            {
+                id: 'calc_6',
+                category: 'giaitich',
+                badge: 'Mảng 4 • Đại số',
+                title: 'Cấp Số Cộng (CSC) & Cấp Số Nhân (CSN)',
+                keywords: 'cấp số cộng cấp số nhân công sai công bội tổng n số hạng',
+                definition: 'Hai dãy số quy luật kinh điển thường lồng ghép vào bài toán thực tế và hình học.',
+                formula: '• <b>Cấp số cộng (công sai $d$):</b> $u_n = u_1 + (n-1)d$; $S_n = \\frac{n(u_1 + u_n)}{2} = \\frac{n[2u_1 + (n-1)d]}{2}$.<br>• <b>Cấp số nhân (công bội $q \\neq 1$):</b> $u_n = u_1 \\cdot q^{n-1}$; $S_n = u_1 \\frac{1 - q^n}{1 - q}$.<br>• <b>Cấp số nhân lùi vô hạn ($|q| < 1$):</b> $S = \\frac{u_1}{1 - q}$.',
+                properties: '• 3 số $a, b, c$ lập thành CSC $\\Leftrightarrow a + c = 2b$.<br>• 3 số $a, b, c$ lập thành CSN $\\Leftrightarrow a \\cdot c = b^2$.',
+                trap: 'Áp dụng công thức $S_n = u_1 \\frac{1-q^n}{1-q}$ khi $q = 1$ (lúc này $S_n = n \\cdot u_1$).'
+            }
+        ];
+
+        // ------------------------------------------------------------------
+        // 2. DỮ LIỆU BẢN ĐỒ PHỤ THUỘC KIẾN THỨC
+        // ------------------------------------------------------------------
+        const DEPENDENCY_NODES = [
+            {
+                id: 'node_1',
+                title: 'Đạo hàm & Tính đơn điệu',
+                branch: 'Giải tích',
+                level: 'Nền tảng',
+                desc: 'Gốc rễ toàn bộ chương Khảo sát hàm số. Nắm vững xét dấu $y\'$ và bảng biến thiên.',
+                prereqs: ['Xét dấu nhị thức bậc nhất, tam thức bậc hai', 'Công thức đạo hàm cơ bản & hàm hợp'],
+                unlocks: ['Cực trị hàm số', 'GTLN - GTNN (Min-Max)', 'Tương giao & Cô lập tham số m'],
+                targetSearch: 'đạo hàm'
+            },
+            {
+                id: 'node_2',
+                title: 'Ghép trục & Cô lập tham số m',
+                branch: 'Giải tích',
+                level: 'Vận dụng cao',
+                desc: 'Kỹ thuật xử lý hàm hợp $f(u(x))$ và bài toán chứa tham số mức 8+ đến 9+.',
+                prereqs: ['Đạo hàm & Tính đơn điệu', 'Cực trị hàm số'],
+                unlocks: ['Biện luận số nghiệm hàm hợp', 'Cực trị hàm trị tuyệt đối'],
+                targetSearch: 'ghép trục'
+            },
+            {
+                id: 'node_3',
+                title: 'Hệ thức lượng Tam giác & Tứ giác',
+                branch: 'Hình học',
+                level: 'Nền tảng',
+                desc: 'Chìa khóa tính diện tích đáy và chiều cao trong mọi bài toán Hình học không gian.',
+                prereqs: ['Định lý Sin, Cosin, Pytago', 'Tính chất tam giác đều, vuông, hình thoi, hình thang'],
+                unlocks: ['Thể tích khối chóp & lăng trụ', 'Mặt cầu ngoại tiếp đa diện'],
+                targetSearch: 'tam giác'
+            },
+            {
+                id: 'node_4',
+                title: 'Quan hệ vuông góc & Góc / Khoảng cách',
+                branch: 'Hình học',
+                level: 'Trọng tâm',
+                desc: 'Xác định chân đường cao hình chóp, góc giữa đường với mặt, hai mặt phẳng và khoảng cách.',
+                prereqs: ['Hệ thức lượng Tam giác & Tứ giác', 'Định lý 3 đường vuông góc'],
+                unlocks: ['Mặt cầu ngoại tiếp', 'Phương pháp Tọa độ hóa Oxyz'],
+                targetSearch: 'cạnh bên vuông góc'
+            },
+            {
+                id: 'node_5',
+                title: 'Hình học tọa độ Oxyz',
+                branch: 'Hình học',
+                level: 'Trọng tâm',
+                desc: 'Công cụ đại số hóa hình không gian qua phương trình mặt phẳng, đường thẳng và mặt cầu.',
+                prereqs: ['Tích vô hướng & Tích có hướng 2 vectơ', 'Quan hệ vuông góc không gian'],
+                unlocks: ['Tọa độ hóa hình học cổ điển', 'Cực trị hình học Oxyz'],
+                targetSearch: 'oxyz'
+            },
+            {
+                id: 'node_6',
+                title: 'Quy tắc đếm & Kỹ thuật đếm nâng cao',
+                branch: 'Tổ hợp - Xác suất',
+                level: 'Trọng tâm',
+                desc: 'Từ Hoán vị - Chỉnh hợp - Tổ hợp đến Bó phần tử, Vách ngăn, Chia kẹo Euler và Kaplansky.',
+                prereqs: ['Quy tắc cộng & Quy tắc nhân'],
+                unlocks: ['Xác suất cổ điển', 'Xác suất có điều kiện & Định lý Bayes'],
+                targetSearch: 'chia kẹo euler'
+            },
+            {
+                id: 'node_7',
+                title: 'Xác suất Bayes & Thống kê ghép nhóm',
+                branch: 'Xác suất - Thống kê',
+                level: 'Chương trình mới',
+                desc: 'Sơ đồ hình cây xác suất toàn phần, định lý Bayes và bộ số đặc trưng mẫu ghép nhóm.',
+                prereqs: ['Quy tắc đếm & Tổ hợp', 'Tần số tích lũy'],
+                unlocks: ['Bài toán thực tế ra quyết định', 'Phân tích dữ liệu phân tán'],
+                targetSearch: 'bayes'
+            }
+        ];
+
+        // ------------------------------------------------------------------
+        // 3. DỮ LIỆU FLASHCARD 3D
+        // ------------------------------------------------------------------
+        const FLASHCARDS_DATA = [
+            {
+                id: 'fc1',
+                category: 'phuongphap',
+                badge: 'Đếm nâng cao',
+                front: 'Công thức bài toán <b>Chia kẹo Euler</b>: Chia $n$ viên kẹo giống nhau cho $k$ em bé sao cho mỗi em có <b>ít nhất 1 kẹo</b> ($x_1 + ... + x_k = n, x_i \\ge 1$)?',
+                back: '$$\\text{Số cách} = C_{n-1}^{k-1} \\quad (n \\ge k)$$<br>Nếu cho phép có em không có kẹo ($x_i \\ge 0$): $C_{n+k-1}^{k-1}$.',
+                trap: 'Bẫy: Đọc kỹ đề xem các phần tử được chia có GIỐNG NHAU hoàn toàn không. Nếu các viên kẹo khác nhau thì phải dùng quy tắc nhân $k^n$, không dùng chia kẹo Euler!'
+            },
+            {
+                id: 'fc2',
+                category: 'phuongphap',
+                badge: 'Đếm nâng cao',
+                front: '<b>Bổ đề Kaplansky:</b> Có bao nhiêu cách chọn $k$ số từ tập $\\{1, 2, ..., n\\}$ sao cho <b>không có 2 số nào đứng kề nhau</b>?',
+                back: '• Trên đường thẳng: $C_{n-k+1}^k$<br>• Trên vòng tròn: $\\frac{n}{n-k} C_{n-k}^k$',
+                trap: 'Bẫy: Nhầm công thức đường thẳng $C_{n-k+1}^k$ với công thức vòng tròn $\\frac{n}{n-k}C_{n-k}^k$.'
+            },
+            {
+                id: 'fc3',
+                category: 'phuongphap',
+                badge: 'Đếm nâng cao',
+                front: '<b>Hoán vị sai chỗ ($D_n$):</b> Có bao nhiêu cách xếp $n$ lá thư vào $n$ phong bì sao cho <b>không lá nào đúng địa chỉ</b>? Giá trị của $D_3, D_4, D_5$?',
+                back: '$$D_n = n!\\left(1 - \\frac{1}{1!} + \\frac{1}{2!} - ... + (-1)^n\\frac{1}{n!}\\right)$$<br>Nhớ nhanh: $D_3 = 2$, $D_4 = 9$, $D_5 = 44$.',
+                trap: 'Bẫy: Xác suất để không lá nào đúng địa chỉ khi $n$ lớn xấp xỉ $\\frac{1}{e} \\approx 36,8\\%$.'
+            },
+            {
+                id: 'fc4',
+                category: 'hinhhoc',
+                badge: 'Hình học không gian',
+                front: 'Công thức tính nhanh <b>bán kính mặt cầu ngoại tiếp $R_{\\text{mc}}$</b> của:<br>1. Hình chóp đều cạnh bên $b$, chiều cao $h$.<br>2. Hình chóp có $SA \\perp (\\text{đáy})$.',
+                back: '1. Chóp đều: $R_{\\text{mc}} = \\frac{b^2}{2h}$<br>2. Chóp có $SA \\perp (\\text{đáy})$: $R_{\\text{mc}} = \\sqrt{R_{\\text{đáy}}^2 + \\frac{SA^2}{4}}$',
+                trap: 'Bẫy: Chỉ dùng công thức (2) khi đáy nội tiếp được đường tròn bán kính $R_{\\text{đáy}}$.'
+            },
+            {
+                id: 'fc5',
+                category: 'hinhhoc',
+                badge: 'Hình học phẳng',
+                front: 'Nêu <b>Định lý Ptoleme</b> cho tứ giác nội tiếp $ABCD$ và công thức diện tích tam giác đều cạnh $a$?',
+                back: '• Ptoleme: $AC \\cdot BD = AB \\cdot CD + AD \\cdot BC$<br>• Tam giác đều cạnh $a$: $S = \\frac{a^2\\sqrt{3}}{4}$, $h = \\frac{a\\sqrt{3}}{2}$.',
+                trap: 'Bẫy: Tích 2 đường chéo bằng TỔNG tích các cặp cạnh đối diện (không phải tích các cạnh kề).'
+            },
+            {
+                id: 'fc6',
+                category: 'hinhhoc',
+                badge: 'Hình học Oxyz',
+                front: 'Điều kiện để hai đường thẳng $d_1(M_1, \\vec{u}_1)$ và $d_2(M_2, \\vec{u}_2)$ <b>chéo nhau</b> trong không gian $Oxyz$?',
+                back: '$$[\\vec{u}_1, \\vec{u}_2] \\cdot \\overrightarrow{M_1M_2} \\neq 0$$<br>Khi đó $d(d_1, d_2) = \\frac{|[\\vec{u}_1, \\vec{u}_2] \\cdot \\overrightarrow{M_1M_2}|}{|[\\vec{u}_1, \\vec{u}_2]|}$.',
+                trap: 'Bẫy: Nếu tích hỗn tạp bằng $0$ thì hai đường thẳng đồng phẳng (cắt nhau, song song hoặc trùng nhau).'
+            },
+            {
+                id: 'fc7',
+                category: 'giaitich',
+                badge: 'Giải nhanh Giải tích',
+                front: 'Điều kiện để 3 điểm cực trị của hàm trùng phương $y = ax^4 + bx^2 + c$ ($ab < 0$) tạo thành:<br>1. Tam giác <b>vuông cân</b>.<br>2. Tam giác <b>đều</b>.',
+                back: '1. Vuông cân tại $A$: $b^3 + 8a = 0$<br>2. Tam giác đều: $b^3 + 24a = 0$',
+                trap: 'Bẫy: Luôn kiểm tra điều kiện có 3 cực trị $ab < 0$ trước khi nhận nghiệm.'
+            },
+            {
+                id: 'fc8',
+                category: 'giaitich',
+                badge: 'Xác suất nâng cao',
+                front: 'Viết công thức <b>Định lý Bayes</b> tính xác suất nguyên nhân $P(B_k|A)$ khi đã biết biến cố $A$ xảy ra?',
+                back: '$$P(B_k|A) = \\frac{P(B_k) \\cdot P(A|B_k)}{P(A)}$$<br>với $P(A) = \\sum_{i=1}^n P(B_i)P(A|B_i)$.',
+                trap: 'Bẫy: Phân biệt rạch ròi $P(A|B_k)$ (thuận) với $P(B_k|A)$ (nghịch).'
+            },
+            {
+                id: 'fc9',
+                category: 'giaitich',
+                badge: 'Thống kê ghép nhóm',
+                front: 'Công thức tính <b>Tứ phân vị $Q_r$ ($r = 1, 2, 3$)</b> của mẫu số liệu ghép nhóm tại nhóm $[a_m; a_{m+1})$?',
+                back: '$$Q_r = a_m + \\frac{\\frac{rN}{4} - cf_{m-1}}{n_m} \\cdot (a_{m+1} - a_m)$$<br>trong đó $cf_{m-1}$ là tần số tích lũy của nhóm đứng ngay trước nhóm $m$.',
+                trap: 'Bẫy: Lấy nhầm tần số tích lũy của chính nhóm $m$ ($cf_m$) thay vì nhóm trước đó ($cf_{m-1}$).'
+            },
+            {
+                id: 'fc10',
+                category: 'phuongphap',
+                badge: 'Kỹ thuật đếm',
+                front: '<b>Tô màu hình quạt tròn:</b> Có $k$ màu để tô $n$ hình quạt của một hình tròn sao cho 2 hình quạt kề nhau khác màu. Có bao nhiêu cách?',
+                back: '$$S_n = (k-1)^n + (-1)^n (k-1)$$',
+                trap: 'Bẫy: Không dùng $k(k-1)^{n-1}$ vì quạt cuối cùng giáp với quạt đầu tiên.'
+            }
+        ];
+
+        // ------------------------------------------------------------------
+        // 4. NGÂN HÀNG CÂU HỎI TRẮC NGHIỆM THỰC CHIẾN
+        // ------------------------------------------------------------------
+        const QUESTIONS_BANK = [
+            {
+                id: 'q1',
+                topic: 'Tổ hợp & Đếm nâng cao',
+                question: 'Có bao nhiêu cách chia $10$ chiếc kẹo giống hệt nhau cho $4$ em bé sao cho mỗi em bé đều có ít nhất $1$ chiếc kẹo?',
+                options: ['$C_9^3 = 84$', '$C_{13}^3 = 286$', '$A_{10}^4 = 5040$', '$C_{10}^4 = 210$'],
+                answer: 0,
+                hints: [
+                    'Bước 1: Gọi số kẹo của 4 em là $x_1, x_2, x_3, x_4$ với $x_1 + x_2 + x_3 + x_4 = 10$ và $x_i \\ge 1$.',
+                    'Bước 2: Áp dụng bài toán Chia kẹo Euler nghiệm nguyên dương: đặt $3$ vách ngăn vào $9$ khe trống giữa $10$ viên kẹo, ta được $C_{10-1}^{4-1} = C_9^3 = 84$ cách.'
+                ],
+                explanation: 'Theo công thức chia kẹo Euler cho nghiệm nguyên dương ($x_i \\ge 1$): Số cách chia $n$ vật giống nhau vào $k$ nhóm khác rỗng là $C_{n-1}^{k-1} = C_{10-1}^{4-1} = C_9^3 = 84$.'
+            },
+            {
+                id: 'q2',
+                topic: 'Tổ hợp & Đếm nâng cao',
+                question: 'Từ tập $S = \\{1, 2, 3, ..., 10\\}$, có bao nhiêu cách chọn ra $3$ số sao cho không có hai số nào là hai số tự nhiên liên tiếp?',
+                options: ['$C_8^3 = 56$', '$C_{10}^3 = 120$', '$C_7^3 = 35$', '$A_8^3 = 336$'],
+                answer: 0,
+                hints: [
+                    'Bước 1: Nhận diện đây là bài toán chọn $k=3$ phần tử từ $n=10$ phần tử trên đường thẳng sao cho không có 2 phần tử kề nhau.',
+                    'Bước 2: Áp dụng Bổ đề Kaplansky trên đường thẳng: $C_{n-k+1}^k = C_{10-3+1}^3 = C_8^3 = 56$.'
+                ],
+                explanation: 'Theo Bổ đề Kaplansky trên đường thẳng, số cách chọn $k$ phần tử không kề nhau từ $n$ phần tử là $C_{n-k+1}^k = C_{10-3+1}^3 = C_8^3 = 56$.'
+            },
+            {
+                id: 'q3',
+                topic: 'Tổ hợp & Đếm nâng cao',
+                question: 'Có $4$ lá thư viết cho $4$ người khác nhau và $4$ phong bì đã ghi sẵn địa chỉ. Bỏ ngẫu nhiên mỗi lá thư vào một phong bì. Có bao nhiêu cách bỏ để <b>không có lá thư nào</b> đúng địa chỉ?',
+                options: ['$9$', '$24$', '$15$', '$2$'],
+                answer: 0,
+                hints: [
+                    'Bước 1: Đây là bài toán Hoán vị sai chỗ (Derangements) với $n = 4$.',
+                    'Bước 2: Áp dụng công thức $D_4 = 4!\\left(1 - \\frac{1}{1!} + \\frac{1}{2!} - \\frac{1}{3!} + \\frac{1}{4!}\\right) = 24\\left(\\frac{1}{2} - \\frac{1}{6} + \\frac{1}{24}\\right) = 9$.'
+                ],
+                explanation: 'Số hoán vị sai chỗ của $4$ phần tử là $D_4 = 9$.'
+            },
+            {
+                id: 'q4',
+                topic: 'Hình học không gian',
+                question: 'Cho hình chóp $S.ABC$ có $SA \\perp (ABC)$, $SA = 2a$. Tam giác $ABC$ vuông tại $B$ với $AB = a, BC = a\\sqrt{3}$. Tính bán kính $R$ của mặt cầu ngoại tiếp hình chóp $S.ABC$.',
+                options: ['$R = a\\sqrt{2}$', '$R = 2a$', '$R = a\\sqrt{3}$', '$R = \\frac{a\\sqrt{5}}{2}$'],
+                answer: 0,
+                hints: [
+                    'Bước 1: Đáy $\\triangle ABC$ vuông tại $B$ nên bán kính đường tròn ngoại tiếp đáy là nửa cạnh huyền: $R_{\\text{đáy}} = \\frac{AC}{2} = \\frac{\\sqrt{a^2 + 3a^2}}{2} = a$.',
+                    'Bước 2: Vì $SA \\perp (ABC)$, áp dụng công thức $R = \\sqrt{R_{\\text{đáy}}^2 + \\frac{SA^2}{4}} = \\sqrt{a^2 + \\frac{4a^2}{4}} = a\\sqrt{2}$.'
+                ],
+                explanation: 'Cạnh huyền $AC = \\sqrt{AB^2+BC^2} = 2a \\Rightarrow R_{\\text{đáy}} = a$. Suy ra $R_{\\text{mc}} = \\sqrt{R_{\\text{đáy}}^2 + \\left(\\frac{SA}{2}\\right)^2} = \\sqrt{a^2 + a^2} = a\\sqrt{2}$.'
+            },
+            {
+                id: 'q5',
+                topic: 'Giải tích & Cực trị',
+                question: 'Tìm tất cả các giá trị thực của tham số $m$ để đồ thị hàm số $y = x^4 - 2mx^2 + 1$ có ba điểm cực trị tạo thành một tam giác vuông cân.',
+                options: ['$m = 1$', '$m = -1$', '$m = \\sqrt[3]{3}$', '$m = 0$'],
+                answer: 0,
+                hints: [
+                    'Bước 1: Điều kiện có 3 cực trị: $a \\cdot b < 0 \\Leftrightarrow 1 \\cdot (-2m) < 0 \\Leftrightarrow m > 0$.',
+                    'Bước 2: Áp dụng công thức giải nhanh tam giác cực trị vuông cân: $b^3 + 8a = 0 \\Leftrightarrow (-2m)^3 + 8(1) = 0 \\Leftrightarrow -8m^3 + 8 = 0 \\Leftrightarrow m = 1$ (thỏa mãn $m > 0$).'
+                ],
+                explanation: 'Ta có $a = 1, b = -2m$. Điều kiện có 3 cực trị: $ab < 0 \\Leftrightarrow m > 0$. Tam giác cực trị vuông cân $\\Leftrightarrow b^3 + 8a = 0 \\Leftrightarrow -8m^3 + 8 = 0 \\Leftrightarrow m = 1$.'
+            },
+            {
+                id: 'q6',
+                topic: 'Xác suất & Thống kê',
+                question: 'Một loại xét nghiệm bệnh có độ nhạy $95\\%$ (nếu mắc bệnh thì xác suất dương tính là $0,95$) và tỷ lệ dương tính giả là $2\\%$ (nếu không mắc bệnh thì xác suất dương tính là $0,02$). Biết tỷ lệ người mắc bệnh trong cộng đồng là $1\\%$. Chọn ngẫu nhiên một người đi xét nghiệm và thấy kết quả dương tính. Xác suất người đó thực sự mắc bệnh gần nhất với giá trị nào?',
+                options: ['$32,4\\%$', '$95,0\\%$', '$50,0\\%$', '$19,5\\%$'],
+                answer: 0,
+                hints: [
+                    'Bước 1: Gọi $B$ là biến cố người đó mắc bệnh ($P(B) = 0,01 \\Rightarrow P(\\overline{B}) = 0,99$), $A$ là biến cố xét nghiệm dương tính.',
+                    'Bước 2: Theo công thức xác suất toàn phần: $P(A) = 0,01 \\times 0,95 + 0,99 \\times 0,02 = 0,0293$. Áp dụng Định lý Bayes: $P(B|A) = \\frac{0,01 \\times 0,95}{0,0293} \\approx 0,3242$.'
+                ],
+                explanation: 'Áp dụng Định lý Bayes: $P(B|A) = \\frac{P(B)P(A|B)}{P(B)P(A|B) + P(\\overline{B})P(A|\\overline{B})} = \\frac{0,01 \\cdot 0,95}{0,01 \\cdot 0,95 + 0,99 \\cdot 0,02} = \\frac{95}{293} \\approx 32,4\\%$.'
+            }
+        ];
+
+        // ------------------------------------------------------------------
+        // 5. QUẢN LÝ TRẠNG THÁI ỨNG DỤNG (LOCALSTORAGE PERSISTENCE)
+        // ------------------------------------------------------------------
+        const STORAGE_KEY = 'mathboost_ultimate_v2';
+        const DEFAULT_STATE = {
+            theme: 'dark',
+            activeTab: 'knowledge',
+            bookmarks: ['geo_1', 'meth_4', 'calc_5'],
+            masteredCards: ['fc1'],
+            streak: 3,
+            lastVisit: new Date().toDateString(),
+            quizStats: {
+                totalAnswered: 0,
+                correctAnswered: 0
+            }
+        };
+
+        let state = { ...DEFAULT_STATE };
+        try {
+            const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+            if (saved && typeof saved === 'object') {
+                state = {
+                    ...DEFAULT_STATE,
+                    ...saved,
+                    bookmarks: Array.isArray(saved.bookmarks) ? saved.bookmarks : DEFAULT_STATE.bookmarks,
+                    masteredCards: Array.isArray(saved.masteredCards) ? saved.masteredCards : DEFAULT_STATE.masteredCards,
+                    quizStats: saved.quizStats || DEFAULT_STATE.quizStats
+                };
+            }
+        } catch (e) {
+            state = { ...DEFAULT_STATE };
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {}
+        }
+
+        function applyTheme() {
+            const html = document.documentElement;
+            if (state.theme === 'dark') {
+                html.classList.add('dark');
+            } else {
+                html.classList.remove('dark');
+            }
+            const label = document.getElementById('theme-label');
+            if (label) label.textContent = state.theme === 'dark' ? 'Sáng' : 'Tối';
+        }
+
+        function toggleTheme() {
+            state.theme = state.theme === 'dark' ? 'light' : 'dark';
+            applyTheme();
+            saveState();
+        }
+
+        function updateStreak() {
+            const today = new Date().toDateString();
+            if (state.lastVisit !== today) {
+                state.streak = (state.streak || 1) + 1;
+                state.lastVisit = today;
+                saveState();
+            }
+            const el = document.getElementById('streak-count');
+            if (el) el.textContent = `${state.streak} ngày`;
+        }
+
+        function renderMathInPage(targetEl = document.body) {
+            if (!targetEl || typeof renderMathInElement !== 'function') return;
+            try {
+                renderMathInElement(targetEl, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false },
+                        { left: '\\(', right: '\\)', display: false },
+                        { left: '\\[', right: '\\]', display: true }
+                    ],
+                    throwOnError: false
+                });
+            } catch (err) {}
+        }
+
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            toast.className = 'px-4 py-2.5 rounded-xl bg-slate-900/95 dark:bg-white/95 text-white dark:text-slate-900 text-xs font-bold shadow-xl border border-white/10 dark:border-slate-200 flex items-center gap-2 transition-all duration-300 transform translate-y-2 opacity-0';
+            toast.innerHTML = `<i data-lucide="sparkles" class="w-4 h-4 text-amber-400 dark:text-indigo-600 shrink-0"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 2600);
+        }
+
+        function switchTab(tabId) {
+            state.activeTab = tabId;
+            saveState();
+            document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+            const activeSec = document.getElementById(`tab-${tabId}`);
+            if (activeSec) activeSec.classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const isTarget = btn.dataset.tab === tabId;
+                if (isTarget) {
+                    btn.classList.add('bg-primary-600', 'text-white', 'shadow-md');
+                    btn.classList.remove('text-slate-600', 'dark:text-slate-300', 'hover:bg-slate-100', 'dark:hover:bg-slate-800');
+                } else {
+                    btn.classList.remove('bg-primary-600', 'text-white', 'shadow-md');
+                    btn.classList.add('text-slate-600', 'dark:text-slate-300', 'hover:bg-slate-100', 'dark:hover:bg-slate-800');
+                }
+            });
+
+            if (tabId === 'knowledge') renderKnowledgeCards();
+            if (tabId === 'map') renderDependencyMap();
+            if (tabId === 'flashcards') initFlashcardDeck();
+            if (tabId === 'quiz') renderQuizView();
+            if (tabId === 'stats') renderStatsDashboard();
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        // ------------------------------------------------------------------
+        // 6. TAB 1: KHO TRI THỨC 4 MẢNG CHUYÊN SÂU & HỎI AI TRỰC TIẾP
+        // ------------------------------------------------------------------
+        let currentCategory = 'all';
+        let onlyBookmarks = false;
+
+        const TOPIC_PILLS = [
+            { id: 'all', label: 'Tất cả 4 Mảng (32)' },
+            { id: 'hinhhoc', label: 'Mảng 1: Hình Học Không Gian & Phẳng (12)' },
+            { id: 'gianhanh', label: 'Mảng 2: Công Thức Giải Nhanh (5)' },
+            { id: 'phuongphap', label: 'Mảng 3: Phương Pháp Giải & Đếm Tổ Hợp (9)' },
+            { id: 'giaitich', label: 'Mảng 4: Giải Tích, Xác Suất & Thống Kê (6)' }
+        ];
+
+        function renderTopicPills() {
+            const container = document.getElementById('topic-pills-container');
+            if (!container) return;
+            container.innerHTML = TOPIC_PILLS.map(pill => {
+                const active = currentCategory === pill.id;
+                return `<button onclick="selectCategory('${pill.id}')" class="px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${active ? 'bg-indigo-600 text-white shadow-md' : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-indigo-400'}">${pill.label}</button>`;
+            }).join('');
+        }
+
+        function selectCategory(catId) {
+            currentCategory = catId;
+            renderTopicPills();
+            renderKnowledgeCards();
+        }
+
+        function toggleBookmarkFilter() {
+            onlyBookmarks = !onlyBookmarks;
+            const btn = document.getElementById('bookmark-filter-btn');
+            if (btn) {
+                btn.classList.toggle('bg-amber-400', onlyBookmarks);
+                btn.classList.toggle('text-slate-950', onlyBookmarks);
+            }
+            renderKnowledgeCards();
+        }
+
+        function quickSearchKnowledge(keyword) {
+            const input = document.getElementById('knowledge-search');
+            if (input) input.value = keyword;
+            currentCategory = 'all';
+            onlyBookmarks = false;
+            renderTopicPills();
+            renderKnowledgeCards();
+        }
+
+        function toggleBookmark(id) {
+            const idx = state.bookmarks.indexOf(id);
+            if (idx === -1) {
+                state.bookmarks.push(id);
+                showToast('Đã lưu mục kiến thức vào sổ tay!');
+            } else {
+                state.bookmarks.splice(idx, 1);
+                showToast('Đã bỏ lưu mục kiến thức.');
+            }
+            saveState();
+            renderKnowledgeCards();
+        }
+
+        function renderKnowledgeCards() {
+            const grid = document.getElementById('knowledge-grid');
+            const bookmarkCountEl = document.getElementById('bookmark-count');
+            if (bookmarkCountEl) bookmarkCountEl.textContent = state.bookmarks.length;
+            if (!grid) return;
+
+            const query = (document.getElementById('knowledge-search')?.value || '').trim().toLowerCase();
+
+            const filtered = KNOWLEDGE_DATA.filter(item => {
+                if (currentCategory !== 'all' && item.category !== currentCategory) return false;
+                if (onlyBookmarks && !state.bookmarks.includes(item.id)) return false;
+                if (!query) return true;
+                const haystack = `${item.title} ${item.keywords} ${item.definition} ${item.formula} ${item.properties} ${item.trap}`.toLowerCase();
+                return haystack.includes(query);
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-12 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 space-y-2">
+                    <i data-lucide="search-x" class="w-10 h-10 mx-auto text-slate-400"></i>
+                    <p class="font-bold text-slate-700 dark:text-slate-200">Không tìm thấy chuyên mục phù hợp</p>
+                    <p class="text-xs text-slate-500">Thử từ khóa khác hoặc bấm "Tất cả 4 Mảng" để xem toàn bộ.</p>
+                </div>`;
+                if (typeof lucide !== 'undefined') lucide.createIcons();
+                return;
+            }
+
+            grid.innerHTML = filtered.map(item => {
+                const isSaved = state.bookmarks.includes(item.id);
+                return `
+                <article class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm hover:shadow-md transition-all flex flex-col justify-between space-y-4">
+                    <div class="space-y-4">
+                        <!-- Top Row -->
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="space-y-1">
+                                <span class="inline-block px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+                                    ${item.badge}
+                                </span>
+                                <h3 class="text-base sm:text-lg font-extrabold leading-snug text-slate-900 dark:text-white">
+                                    ${item.title}
+                                </h3>
+                            </div>
+                            <button onclick="toggleBookmark('${item.id}')" class="p-2 rounded-xl border transition-colors shrink-0 ${isSaved ? 'bg-amber-500/15 border-amber-500/30 text-amber-500' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-400 hover:text-amber-500'}" title="Lưu lại">
+                                <i data-lucide="star" class="w-4 h-4 ${isSaved ? 'fill-current' : ''}"></i>
+                            </button>
+                        </div>
+
+                        <!-- 1. Định nghĩa -->
+                        <div class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                            <span class="font-bold text-slate-800 dark:text-slate-100">1. Định nghĩa & Bản chất: </span>${item.definition}
+                        </div>
+
+                        <!-- 2. Công thức & Điều kiện -->
+                        <div class="p-3.5 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200/80 dark:border-indigo-800/60 text-xs sm:text-sm space-y-1">
+                            <div class="font-bold text-indigo-700 dark:text-indigo-300 flex items-center gap-1.5">
+                                <i data-lucide="function-square" class="w-4 h-4"></i>
+                                <span>2. Công thức & Điều kiện xác định:</span>
+                            </div>
+                            <div class="text-slate-800 dark:text-slate-100 leading-relaxed pt-1">${item.formula}</div>
+                        </div>
+
+                        <!-- 3. Tính chất & Hệ quả -->
+                        <div class="p-3.5 rounded-2xl bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-800/50 text-xs sm:text-sm space-y-1">
+                            <div class="font-bold text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5">
+                                <i data-lucide="check-square" class="w-4 h-4"></i>
+                                <span>3. Tính chất & Hệ quả quan trọng:</span>
+                            </div>
+                            <div class="text-slate-700 dark:text-slate-200 leading-relaxed pt-1">${item.properties}</div>
+                        </div>
+
+                        <!-- 4. Cảnh báo bẫy -->
+                        <div class="p-3 rounded-2xl bg-rose-50/80 dark:bg-rose-950/35 border border-rose-200/80 dark:border-rose-800/50 text-xs space-y-1">
+                            <div class="font-bold text-rose-700 dark:text-rose-300 flex items-center gap-1.5">
+                                <i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i>
+                                <span>4. Cảnh báo bẫy & Lỗi sai thường gặp:</span>
+                            </div>
+                            <p class="text-rose-900 dark:text-rose-200 leading-relaxed">${item.trap}</p>
+                        </div>
+                    </div>
+
+                    <!-- Ask AI Footer Button -->
+                    <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+                        <button onclick="askAIForKnowledge('${item.id}')" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white text-xs font-bold flex items-center justify-center gap-2 shadow-sm transition-all">
+                            <i data-lucide="bot" class="w-4 h-4"></i>
+                            <span>Hỏi Gia Sư AI ví dụ minh họa & giải chi tiết</span>
+                        </button>
+                    </div>
+                </article>`;
+            }).join('');
+
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+            renderMathInPage(grid);
+        }
+
+        function askAIForKnowledge(itemId) {
+            const item = KNOWLEDGE_DATA.find(k => k.id === itemId);
+            if (!item) return;
+            switchTab('ai');
+            const promptText = `Hãy cho mình 1 ví dụ bài tập trắc nghiệm THPT điển hình có số liệu cụ thể về chủ đề "${item.title}", sau đó giải chi tiết từng bước và nhắc lại lỗi sai cần tránh nhé!`;
+            const input = document.getElementById('ai-input');
+            if (input) input.value = promptText;
+            sendAIMessage();
+        }
+
+        // ------------------------------------------------------------------
+        // 7. TAB 2: BẢN ĐỒ PHỤ THUỘC KIẾN THỨC
+        // ------------------------------------------------------------------
+        let selectedNodeId = 'node_1';
+
+        function renderDependencyMap() {
+            const container = document.getElementById('dependency-nodes-container');
+            if (!container) return;
+
+            container.innerHTML = DEPENDENCY_NODES.map(node => {
+                const isSelected = node.id === selectedNodeId;
+                return `
+                <button onclick="selectDependencyNode('${node.id}')" class="text-left p-4 rounded-2xl border-2 transition-all space-y-2 ${isSelected ? 'bg-indigo-50/80 dark:bg-indigo-950/50 border-indigo-500 shadow-md' : 'bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 hover:border-indigo-400'}">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-indigo-500/15 text-indigo-600 dark:text-indigo-400">${node.branch}</span>
+                        <span class="text-[11px] font-semibold text-slate-400">${node.level}</span>
+                    </div>
+                    <h4 class="font-extrabold text-sm text-slate-900 dark:text-white">${node.title}</h4>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">${node.desc}</p>
+                </button>`;
+            }).join('');
+
+            updateMapInspector();
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function selectDependencyNode(id) {
+            selectedNodeId = id;
+            renderDependencyMap();
+        }
+
+        function updateMapInspector() {
+            const inspector = document.getElementById('map-inspector');
+            const node = DEPENDENCY_NODES.find(n => n.id === selectedNodeId);
+            if (!inspector || !node) return;
+
+            inspector.innerHTML = `
+                <div class="space-y-4">
+                    <div>
+                        <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400">${node.branch} • ${node.level}</span>
+                        <h3 class="text-lg font-extrabold mt-0.5">${node.title}</h3>
+                        <p class="text-xs text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">${node.desc}</p>
+                    </div>
+
+                    <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/25 space-y-1.5">
+                        <div class="text-xs font-bold text-amber-700 dark:text-amber-400 flex items-center gap-1.5">
+                            <i data-lucide="arrow-down-left" class="w-3.5 h-3.5"></i>
+                            <span>Kiến thức nền tảng cần có trước:</span>
+                        </div>
+                        <ul class="text-xs space-y-1 text-slate-700 dark:text-slate-200 pl-4 list-disc">
+                            ${node.prereqs.map(p => `<li>${p}</li>`).join('')}
+                        </ul>
+                    </div>
+
+                    <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/25 space-y-1.5">
+                        <div class="text-xs font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
+                            <i data-lucide="unlock" class="w-3.5 h-3.5"></i>
+                            <span>Mở khóa chuyên đề nâng cao:</span>
+                        </div>
+                        <ul class="text-xs space-y-1 text-slate-700 dark:text-slate-200 pl-4 list-disc">
+                            ${node.unlocks.map(u => `<li>${u}</li>`).join('')}
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="pt-3 border-t border-slate-200 dark:border-slate-700 flex flex-col gap-2">
+                    <button onclick="switchTab('knowledge'); quickSearchKnowledge('${node.targetSearch}')" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center justify-center gap-1.5">
+                        <i data-lucide="book-open" class="w-4 h-4"></i>
+                        <span>Mở công thức & tính chất phần này</span>
+                    </button>
+                </div>
+            `;
+            renderMathInPage(inspector);
+        }
+
+        // ------------------------------------------------------------------
+        // 8. TAB 3: FLASHCARD 3D
+        // ------------------------------------------------------------------
+        let activeDeck = [...FLASHCARDS_DATA];
+        let fcIndex = 0;
+        let isFlipped = false;
+
+        function initFlashcardDeck() {
+            const filter = document.getElementById('fc-filter')?.value || 'all';
+            activeDeck = FLASHCARDS_DATA.filter(card => {
+                if (filter === 'all') return true;
+                if (filter === 'unmastered') return !state.masteredCards.includes(card.id);
+                return card.category === filter;
+            });
+            if (activeDeck.length === 0) activeDeck = [...FLASHCARDS_DATA];
+            fcIndex = 0;
+            isFlipped = false;
+            renderFlashcard();
+        }
+
+        function renderFlashcard() {
+            const card = activeDeck[fcIndex];
+            if (!card) return;
+
+            const inner = document.getElementById('fc-inner');
+            if (inner) {
+                if (isFlipped) inner.classList.add('rotate-y-180');
+                else inner.classList.remove('rotate-y-180');
+            }
+
+            document.getElementById('fc-counter').textContent = `Thẻ ${fcIndex + 1} / ${activeDeck.length}`;
+            document.getElementById('fc-mastered-stat').textContent = `Đã thuộc: ${state.masteredCards.length} / ${FLASHCARDS_DATA.length} thẻ`;
+            document.getElementById('fc-front-badge').textContent = card.badge;
+            document.getElementById('fc-front-text').innerHTML = card.front;
+            document.getElementById('fc-back-text').innerHTML = card.back;
+            document.getElementById('fc-trap-text').innerHTML = card.trap;
+
+            renderMathInPage(document.getElementById('tab-flashcards'));
+        }
+
+        function flipFlashcard() {
+            isFlipped = !isFlipped;
+            renderFlashcard();
+        }
+
+        function nextFlashcard() {
+            isFlipped = false;
+            fcIndex = (fcIndex + 1) % activeDeck.length;
+            renderFlashcard();
+        }
+
+        function prevFlashcard() {
+            isFlipped = false;
+            fcIndex = (fcIndex - 1 + activeDeck.length) % activeDeck.length;
+            renderFlashcard();
+        }
+
+        function shuffleFlashcards() {
+            for (let i = activeDeck.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [activeDeck[i], activeDeck[j]] = [activeDeck[j], activeDeck[i]];
+            }
+            fcIndex = 0;
+            isFlipped = false;
+            renderFlashcard();
+            showToast('Đã xáo trộn ngẫu nhiên bộ Flashcard!');
+        }
+
+        function markFlashcard(mastered) {
+            const card = activeDeck[fcIndex];
+            if (!card) return;
+            const idx = state.masteredCards.indexOf(card.id);
+            if (mastered && idx === -1) {
+                state.masteredCards.push(card.id);
+                showToast('Tuyệt vời! Đã đánh dấu thuộc thẻ này.');
+            } else if (!mastered && idx !== -1) {
+                state.masteredCards.splice(idx, 1);
+                showToast('Đã đưa thẻ vào danh sách cần ôn lại.');
+            }
+            saveState();
+            nextFlashcard();
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (state.activeTab === 'flashcards' && e.code === 'Space' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+                e.preventDefault();
+                flipFlashcard();
+            }
+        });
+
+        // ------------------------------------------------------------------
+        // 9. TAB 4: PHÒNG LUYỆN ĐỀ CÓ GỢI Ý TỪNG BƯỚC
+        // ------------------------------------------------------------------
+        let currentQIndex = 0;
+        let selectedOption = null;
+        let revealedHints = 0;
+
+        function renderQuizView() {
+            const container = document.getElementById('quiz-container');
+            if (!container) return;
+            const q = QUESTIONS_BANK[currentQIndex];
+
+            container.innerHTML = `
+                <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm space-y-6">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">${q.topic}</span>
+                        <span class="text-xs font-bold text-slate-400">Câu ${currentQIndex + 1} / ${QUESTIONS_BANK.length}</span>
+                    </div>
+
+                    <div class="text-base sm:text-lg font-bold leading-relaxed text-slate-900 dark:text-white">
+                        ${q.question}
+                    </div>
+
+                    <!-- Options -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        ${q.options.map((opt, idx) => {
+                            let btnStyle = 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 hover:border-indigo-500';
+                            if (selectedOption !== null) {
+                                if (idx === q.answer) btnStyle = 'bg-emerald-500/15 border-emerald-500 text-emerald-700 dark:text-emerald-300 font-bold';
+                                else if (idx === selectedOption) btnStyle = 'bg-rose-500/15 border-rose-500 text-rose-700 dark:text-rose-300';
+                            }
+                            const letter = ['A', 'B', 'C', 'D'][idx];
+                            return `
+                            <button onclick="selectQuizOption(${idx})" ${selectedOption !== null ? 'disabled' : ''} class="p-4 rounded-2xl border-2 text-left text-sm transition-all flex items-center gap-3 ${btnStyle}">
+                                <span class="w-7 h-7 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-center font-extrabold text-xs shrink-0">${letter}</span>
+                                <span>${opt}</span>
+                            </button>`;
+                        }).join('')}
+                    </div>
+
+                    <!-- Step-by-step Hints -->
+                    <div class="space-y-2">
+                        ${revealedHints < q.hints.length && selectedOption === null ? `
+                            <button onclick="revealNextHint()" class="px-4 py-2 rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-xs font-bold flex items-center gap-1.5 hover:bg-amber-500/25">
+                                <i data-lucide="lightbulb" class="w-4 h-4"></i>
+                                <span>Bí ý tưởng? Mở gợi ý bước ${revealedHints + 1} / ${q.hints.length}</span>
+                            </button>
+                        ` : ''}
+
+                        ${q.hints.slice(0, revealedHints).map((h, i) => `
+                            <div class="p-3.5 rounded-2xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50 text-xs sm:text-sm text-amber-900 dark:text-amber-200">
+                                <strong>Gợi ý ${i + 1}:</strong> ${h}
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <!-- Detailed Explanation -->
+                    ${selectedOption !== null ? `
+                        <div class="p-4 rounded-2xl bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/60 space-y-1.5 text-xs sm:text-sm">
+                            <div class="font-extrabold text-indigo-700 dark:text-indigo-300 flex items-center gap-1.5">
+                                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                                <span>Lời giải chi tiết:</span>
+                            </div>
+                            <p class="leading-relaxed">${q.explanation}</p>
+                        </div>
+                    ` : ''}
+
+                    <!-- Navigation -->
+                    <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                        <button onclick="changeQuizQuestion(-1)" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold hover:bg-slate-200 dark:hover:bg-slate-700">
+                            Câu trước
+                        </button>
+                        <button onclick="changeQuizQuestion(1)" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-md">
+                            Câu tiếp theo
+                        </button>
+                    </div>
+                </div>
+            `;
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+            renderMathInPage(container);
+        }
+
+        function revealNextHint() {
+            revealedHints++;
+            renderQuizView();
+        }
+
+        function selectQuizOption(idx) {
+            if (selectedOption !== null) return;
+            selectedOption = idx;
+            const q = QUESTIONS_BANK[currentQIndex];
+            state.quizStats.totalAnswered++;
+            if (idx === q.answer) {
+                state.quizStats.correctAnswered++;
+                showToast('Chính xác! +1 điểm thành thạo.');
+            }
+            saveState();
+            renderQuizView();
+        }
+
+        function changeQuizQuestion(delta) {
+            currentQIndex = (currentQIndex + delta + QUESTIONS_BANK.length) % QUESTIONS_BANK.length;
+            selectedOption = null;
+            revealedHints = 0;
+            renderQuizView();
+        }
+
+        // ------------------------------------------------------------------
+        // 10. TAB 5: GIA SƯ TOÁN AI (GEMINI API WITH EXPONENTIAL BACKOFF)
+        // ------------------------------------------------------------------
+        const aiChatHistory = [];
+
+        function clearAIChat() {
+            aiChatHistory.length = 0;
+            const box = document.getElementById('ai-messages');
+            if (box) {
+                box.innerHTML = `
+                <div class="flex items-start gap-3">
+                    <div class="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+                        <i data-lucide="sparkles" class="w-4 h-4"></i>
+                    </div>
+                    <div class="bg-slate-100 dark:bg-slate-800 rounded-2xl rounded-tl-none p-4 text-xs sm:text-sm leading-relaxed max-w-2xl">
+                        Đã làm mới cuộc trò chuyện! Bạn cần mình giải bài tập hay giảng chuyên đề nào cứ gửi nhé.
+                    </div>
+                </div>`;
+                if (typeof lucide !== 'undefined') lucide.createIcons();
+            }
+        }
+
+        function appendAIMessageBubble(role, htmlContent) {
+            const box = document.getElementById('ai-messages');
+            if (!box) return null;
+
+            const wrapper = document.createElement('div');
+            if (role === 'user') {
+                wrapper.className = 'flex items-start justify-end gap-3';
+                wrapper.innerHTML = `
+                    <div class="bg-indigo-600 text-white rounded-2xl rounded-tr-none p-3.5 sm:p-4 text-xs sm:text-sm leading-relaxed max-w-2xl shadow-sm">
+                        ${htmlContent.replace(/\n/g, '<br>')}
+                    </div>`;
+            } else {
+                wrapper.className = 'flex items-start gap-3';
+                wrapper.innerHTML = `
+                    <div class="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+                        <i data-lucide="bot" class="w-4 h-4"></i>
+                    </div>
+                    <div class="ai-bubble-content bg-slate-100 dark:bg-slate-800 rounded-2xl rounded-tl-none p-4 text-xs sm:text-sm leading-relaxed max-w-2xl space-y-2">
+                        ${htmlContent}
+                    </div>`;
+            }
+            box.appendChild(wrapper);
+            box.scrollTop = box.scrollHeight;
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+            renderMathInPage(wrapper);
+            return wrapper;
+        }
+
+        function formatAIResponse(text) {
+            return text
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\n\n/g, '</p><p class="mt-2">')
+                .replace(/\n/g, '<br>');
+        }
+
+        async function sendAIMessage() {
+            const input = document.getElementById('ai-input');
+            const sendBtn = document.getElementById('ai-send-btn');
+            if (!input) return;
+
+            const userText = input.value.trim();
+            if (!userText) return;
+
+            input.value = '';
+            appendAIMessageBubble('user', userText);
+            aiChatHistory.push({ role: 'user', parts: [{ text: userText }] });
+
+            if (sendBtn) sendBtn.disabled = true;
+            const loadingBubble = appendAIMessageBubble('model', '<span class="flex items-center gap-2 text-indigo-500 font-semibold"><i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Gia sư AI đang phân tích bài toán...</span>');
+
+            const systemPrompt = "Bạn là Gia sư Toán THPT xuất sắc tại Việt Nam. Hãy trả lời thân thiện, dễ hiểu, trình bày mạch lạc theo các mục: 1. Định hướng tư duy, 2. Lời giải chi tiết từng bước (dùng ký hiệu LaTeX $...$ cho công thức nội dòng và $$...$$ cho công thức khối), 3. Mẹo bấm máy tính Casio hoặc bẫy cần tránh.";
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            const payload = {
+                contents: aiChatHistory,
+                systemInstruction: {
+                    parts: [{ text: systemPrompt }]
+                }
+            };
+
+            let replyText = null;
+            const delays = [1000, 2000, 4000, 8000, 16000];
+
+            for (let attempt = 0; attempt <= delays.length; attempt++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!response.ok) throw new Error('HTTP ' + response.status);
+                    const result = await response.json();
+                    replyText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (replyText) break;
+                } catch (err) {
+                    if (attempt < delays.length) {
+                        await new Promise(res => setTimeout(res, delays[attempt]));
+                    }
+                }
+            }
+
+            if (loadingBubble) loadingBubble.remove();
+            if (sendBtn) sendBtn.disabled = false;
+
+            if (replyText) {
+                aiChatHistory.push({ role: 'model', parts: [{ text: replyText }] });
+                appendAIMessageBubble('model', `<p>${formatAIResponse(replyText)}</p>`);
+            } else {
+                appendAIMessageBubble('model', '<p class="text-rose-500 font-semibold">Kết nối tới Gia sư AI đang tạm gián đoạn. Bạn thử bấm gửi lại sau vài giây nhé!</p>');
+            }
+        }
+
+        // ------------------------------------------------------------------
+        // 11. TAB 6: THỐNG KÊ TIẾN ĐỘ
+        // ------------------------------------------------------------------
+        function renderStatsDashboard() {
+            const container = document.getElementById('stats-container');
+            if (!container) return;
+
+            const accuracy = state.quizStats.totalAnswered > 0
+                ? Math.round((state.quizStats.correctAnswered / state.quizStats.totalAnswered) * 100)
+                : 0;
+            const fcPercent = Math.round((state.masteredCards.length / FLASHCARDS_DATA.length) * 100);
+
+            container.innerHTML = `
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 space-y-1">
+                        <span class="text-xs font-bold text-slate-400">Chuỗi ôn tập</span>
+                        <div class="text-2xl font-extrabold text-amber-500">${state.streak} ngày liên tiếp</div>
+                    </div>
+                    <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 space-y-1">
+                        <span class="text-xs font-bold text-slate-400">Flashcard đã thuộc</span>
+                        <div class="text-2xl font-extrabold text-emerald-500">${state.masteredCards.length} / ${FLASHCARDS_DATA.length} (${fcPercent}%)</div>
+                    </div>
+                    <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 space-y-1">
+                        <span class="text-xs font-bold text-slate-400">Tỷ lệ làm đúng trắc nghiệm</span>
+                        <div class="text-2xl font-extrabold text-indigo-500">${accuracy}% (${state.quizStats.correctAnswered}/${state.quizStats.totalAnswered})</div>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 space-y-4">
+                    <h3 class="font-extrabold text-base">Sổ Tay Mục Kiến Thức Đã Gắn Sao (${state.bookmarks.length})</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        ${state.bookmarks.map(id => {
+                            const item = KNOWLEDGE_DATA.find(k => k.id === id);
+                            if (!item) return '';
+                            return `<div onclick="switchTab('knowledge'); quickSearchKnowledge('${item.title.slice(0, 15)}')" class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 cursor-pointer hover:border-indigo-500 transition-colors">
+                                <div class="text-[11px] font-bold text-indigo-500">${item.badge}</div>
+                                <div class="text-xs sm:text-sm font-bold mt-0.5">${item.title}</div>
+                            </div>`;
+                        }).join('') || '<p class="text-xs text-slate-400">Bạn chưa gắn sao mục nào.</p>'}
+                    </div>
+                </div>
+            `;
+        }
+
+        // ------------------------------------------------------------------
+        // 12. KHỞI CHẠY ỨNG DỤNG AN TOÀN KHI DOM SẴN SÀNG
+        // ------------------------------------------------------------------
+        window.addEventListener('DOMContentLoaded', () => {
+            try {
+                applyTheme();
+                updateStreak();
+                renderTopicPills();
+                switchTab(state.activeTab || 'knowledge');
+                if (typeof lucide !== 'undefined') lucide.createIcons();
+                renderMathInPage(document.body);
+            } catch (e) {
+                console.error('Lỗi khởi tạo MathBoost:', e);
+            }
+        });
+    </script>
+</body>
+</html>
